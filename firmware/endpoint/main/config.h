@@ -1,0 +1,39 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <stdint.h>
+
+// I2C配置
+#define I2C_MASTER_SCL_IO           9
+#define I2C_MASTER_SDA_IO           8
+#define I2C_MASTER_NUM              0
+#define I2C_MASTER_FREQ_HZ          400000
+#define I2C_MASTER_TX_BUF_DISABLE   0
+#define I2C_MASTER_RX_BUF_DISABLE   0
+#define I2C_MASTER_TIMEOUT_MS       1000
+
+// MPU6500配置
+#define MPU6500_SENSOR_ADDR         0x68
+#define MPU6500_WHO_AM_I_REG        0x75
+#define MPU6500_PWR_MGMT_1_REG      0x6B
+#define MPU6500_ACCEL_XOUT_H        0x3B
+
+// 击鼓检测配置
+#define ACCEL_THRESHOLD             2.5f    // 加速度阈值（g）
+#define DEBOUNCE_TIME_MS            50      // 防抖时间
+#define VELOCITY_MAX_ACCEL          8.0f    // 最大加速度映射
+#define SAMPLE_RATE_HZ              100     // 采样率
+
+// 设备配置
+#define DEVICE_ID                   1       // 设备ID（需要配对时修改）
+#define DRUM_TYPE                   0       // 鼓类型（0=kick,1=snare,2=hihat,3=crash）
+
+// ESP-NOW配置
+#define ESPNOW_WIFI_CHANNEL         1       // WiFi信道
+#define ESPNOW_SEND_RETRY           3       // 发送重试次数
+
+// 电池监测配置
+#define BATTERY_ADC_CHANNEL         0       // ADC通道
+#define BATTERY_SAMPLE_INTERVAL_MS  60000   // 采样间隔（1分钟）
+
+#endif // CONFIG_H

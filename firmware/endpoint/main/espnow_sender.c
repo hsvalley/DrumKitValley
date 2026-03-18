@@ -1,0 +1,124 @@
+#include "espnow_sender.h"
+#include "config.h"
+#include "esp_log.h"
+#include "esp_wifi.h"
+#include "esp_now.h"
+#include "nvs_flash.h"
+#include <string.h>
+
+static const char *TAG = "ESPNOW_SENDER";
+static uint8_t hub_mac[ESP_NOW_ETH_ALEN] = {0};
+static bool peer_added = false;
+
+/**
+ * @brief ESP-NOW发送回调
+ */
+static void espnow_send_cb(const esp_now_send_info_t *send_info, esp_now_send_status_t status)
+{
+    if (status == ESP_NOW_SEND_SUCCESS) {
+        ESP_LOGD(TAG, "发送成功");
+    } else {
+        ESP_LOGW(TAG, "发送失败");
+    }
+}
+
+esp_err_t espnow_sender_init(const uint8_t *hub_mac_addr)
+{
+    esp_err_t ret;
+
+    // 初始化NVS
+    ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ret = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(ret);
+
+    // 初始化WiFi
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    // 设置WiFi信道
+    ESP_ERROR_CHECK(esp_wifi_set_channel(ESPNOW_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE));
+
+    // 初始化ESP-NOW
+    ESP_ERROR_CHECK(esp_now_init());
+    ESP_ERROR_CHECK(esp_now_register_send_cb(espnow_send_cb));
+
+    // 保存中心设备MAC地址
+    if (hub_mac_addr != NULL) {
+        memcpy(hub_mac, hub_mac_addr, ESP_NOW_ETH_ALEN);
+
+        // 添加对等设备
+        esp_now_peer_info_t peer = {0};
+        memcpy(peer.peer_addr, hub_mac, ESP_NOW_ETH_ALEN);
+        peer.channel = ESPNOW_WIFI_CHANNEL;
+        peer.ifidx = WIFI_IF_STA;
+        peer.encrypt = false;
+
+        ret = esp_now_add_peer(&peer);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "添加对等设备失败: %s", esp_err_to_name(ret));
+            return ret;
+        }
+        peer_added = true;
+        ESP_LOGI(TAG, "已添加中心设备: %02X:%02X:%02X:%02X:%02X:%02X",
+                 hub_mac[0], hub_mac[1], hub_mac[2], hub_mac[3], hub_mac[4], hub_mac[5]);
+    }
+
+    ESP_LOGI(TAG, "ESP-NOW初始化成功");
+    return ESP_OK;
+}
+
+esp_err_t espnow_send_drum_event(uint8_t direction, uint8_t velocity)
+{
+    if (!peer_added) {
+        ESP_LOGE(TAG, "未添加对等设备");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    espnow_drum_event_t event = {
+        .direction = direction,
+        .velocity = velocity
+    };
+
+    // 发送数据
+    esp_err_t ret = esp_now_send(hub_mac, (uint8_t *)&event, sizeof(event));
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "发送失败: %s", esp_err_to_name(ret));
+    }
+
+    return ret;
+}
+
+esp_err_t espnow_set_hub_mac(const uint8_t *mac_addr)
+{
+    if (peer_added) {
+        // 先删除旧的对等设备
+        esp_now_del_peer(hub_mac);
+        peer_added = false;
+    }
+
+    memcpy(hub_mac, mac_addr, ESP_NOW_ETH_ALEN);
+
+    // 添加新的对等设备
+    esp_now_peer_info_t peer = {0};
+    memcpy(peer.peer_addr, hub_mac, ESP_NOW_ETH_ALEN);
+    peer.channel = ESPNOW_WIFI_CHANNEL;
+    peer.ifidx = WIFI_IF_STA;
+    peer.encrypt = false;
+
+    esp_err_t ret = esp_now_add_peer(&peer);
+    if (ret == ESP_OK) {
+        peer_added = true;
+        ESP_LOGI(TAG, "更新中心设备MAC: %02X:%02X:%02X:%02X:%02X:%02X",
+                 hub_mac[0], hub_mac[1], hub_mac[2], hub_mac[3], hub_mac[4], hub_mac[5]);
+    }
+
+    return ret;
+}

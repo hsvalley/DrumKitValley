@@ -1,0 +1,27 @@
+{
+  "folders": [
+    {
+      "name": "Endpoint (ESP32-C3)",
+      "path": "firmware/endpoint"
+    },
+    {
+      "name": "Hub (ESP32-S3)",
+      "path": "firmware/hub"
+    },
+    {
+      "name": "Flutter App",
+      "path": "app"
+    },
+    {
+      "name": "Project Root",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/build": true,
+      "**/.dart_tool": true,
+      "**/node_modules": true
+    }
+  }
+}
