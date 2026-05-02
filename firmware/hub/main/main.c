@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>
+#include <strings.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -12,29 +14,25 @@
 #include "config_manager.h"
 #include "sound_bank.h"
 
-#define CONFIG_MODE_GPIO 10  // 配置模式检测引脚
+#define CONFIG_MODE_GPIO 10
 
 static const char *TAG = "MAIN";
 
-// 全局变量
 system_config_t g_config;
 audio_mixer_t g_mixer;
 bool g_config_mode = false;
+uint8_t g_detecting_state = 0;
+uint8_t g_detect_mac[6];
 
-/**
- * @brief ESP-NOW接收回调
- */
 static void drum_event_callback(const uint8_t *mac_addr, const espnow_drum_event_t *event)
 {
-    // 将MAC地址转换为字符串格式
     char mac_str[18];
     snprintf(mac_str, sizeof(mac_str), "%02X:%02X:%02X:%02X:%02X:%02X",
              mac_addr[0], mac_addr[1], mac_addr[2], mac_addr[3], mac_addr[4], mac_addr[5]);
 
-    ESP_LOGI(TAG, "收到击鼓事件 - MAC:%s, 方向:%d, 力度:%d",
-             mac_str, event->direction, event->velocity);
+    ESP_LOGI(TAG, "Drum event - MAC:%s, angle:%d, velocity:%d",
+             mac_str, event->angle, event->velocity);
 
-    // 查找设备配置
     device_config_t *device = NULL;
     for (int i = 0; i < g_config.device_count; i++) {
         if (strcasecmp(g_config.devices[i].mac, mac_str) == 0) {
@@ -44,69 +42,99 @@ static void drum_event_callback(const uint8_t *mac_addr, const espnow_drum_event
     }
 
     if (device == NULL) {
-        ESP_LOGW(TAG, "未找到设备配置，MAC: %s", mac_str);
+        ESP_LOGW(TAG, "Device config not found, MAC: %s", mac_str);
+
+        if (g_config_mode) {
+            if (g_detecting_state == 0) {
+                if (event->angle < 50) {
+                    g_detecting_state = 1;
+                    memcpy(g_detect_mac, mac_addr, 6);
+                    ESP_LOGI(TAG, "Detected new device, MAC: %s", mac_str);
+                } else {
+                    ESP_LOGI(TAG, "Detected device, waiting for downward motion");
+                }
+            } else if (g_detecting_state == 1) {
+                if (event->angle > 50 && event->angle < 130 && memcmp(g_detect_mac, mac_addr, 6) == 0) {
+                    g_detecting_state = 2;
+                    ESP_LOGI(TAG, "Detected horizontal motion, MAC: %s", mac_str);
+                } else {
+                    ESP_LOGI(TAG, "Motion did not match step 2, reset detection");
+                    g_detecting_state = 0;
+                }
+            } else if (g_detecting_state == 2) {
+                if (event->angle > 130 && memcmp(g_detect_mac, mac_addr, 6) == 0) {
+                    ESP_LOGI(TAG, "Device detection complete, adding MAC: %s", mac_str);
+                    if (g_config.device_count < MAX_DEVICES) {
+                        device_config_t *new_device = &g_config.devices[g_config.device_count++];
+                        memset(new_device, 0, sizeof(*new_device));
+                        snprintf(new_device->mac, sizeof(new_device->mac), "%s", mac_str);
+                        snprintf(new_device->name, sizeof(new_device->name), "Unconfigured Device");
+                        new_device->drum_type = 0;
+                        new_device->volume = 100;
+                        new_device->sensitivity = 75;
+                        new_device->configured = false;
+                        config_save(&g_config);
+
+                        ESP_LOGI(TAG, "Device added, count: %d", g_config.device_count);
+                    } else {
+                        ESP_LOGW(TAG, "Device list is full");
+                    }
+                } else {
+                    ESP_LOGI(TAG, "Detected another device, reset detection");
+                }
+                g_detecting_state = 0;
+            }
+        }
         return;
     }
 
-    // 根据方向选择鼓类型
-    uint8_t drum_type;
-    switch (event->direction) {
-        case 0: // 向下
-            drum_type = device->drum_type_down;
-            break;
-        case 1: // 向上
-            drum_type = device->drum_type_up;
-            break;
-        case 2: // 横向
-            drum_type = device->drum_type_horiz;
-            break;
-        default:
-            ESP_LOGW(TAG, "未知方向: %d", event->direction);
-            return;
+    if (!device->configured) {
+        ESP_LOGI(TAG, "Device not configured by app, ignoring hit: %s", mac_str);
+        return;
     }
 
-    ESP_LOGI(TAG, "设备:%s, 方向:%d -> 鼓类型:%d", device->name, event->direction, drum_type);
-
-    // 获取音频数据
     uint32_t length;
+    uint8_t drum_type = device->drum_type;
     const int16_t *audio_data = sound_bank_get_audio(g_config.preset_id,
                                                      drum_type,
                                                      &length);
 
-    // 触发声音
-    audio_mixer_trigger_sound(&g_mixer, audio_data, length, event->velocity);
+    uint32_t scaled_velocity = event->velocity;
+    scaled_velocity = (scaled_velocity * device->sensitivity) / 75;
+    if (scaled_velocity > 127) {
+        scaled_velocity = 127;
+    }
+    scaled_velocity = (scaled_velocity * device->volume) / 100;
+    if (scaled_velocity > 127) {
+        scaled_velocity = 127;
+    }
+
+    audio_mixer_trigger_sound(&g_mixer, audio_data, length, (uint8_t)scaled_velocity);
 }
 
-/**
- * @brief 音频输出任务
- */
 static void audio_output_task(void *pvParameters)
 {
     int16_t output_buffer[BUFFER_SIZE];
     size_t bytes_written;
 
-    ESP_LOGI(TAG, "音频输出任务启动");
+    ESP_LOGI(TAG, "Audio output task started");
 
     while (1) {
-        // 处理混音
         audio_mixer_process(&g_mixer, output_buffer, BUFFER_SIZE);
 
-        // 输出到I2S
         esp_err_t ret = i2s_output_write(output_buffer, BUFFER_SIZE, &bytes_written);
         if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "I2S写入失败");
+            ESP_LOGE(TAG, "I2S write failed");
         }
 
-        // 控制输出速率
         vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "=== DrumKit Hub 启动 ===");
+    ESP_LOGI(TAG, "=== DrumKit Hub start ===");
 
-    // 配置GPIO10为输入，带上拉
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << CONFIG_MODE_GPIO),
         .mode = GPIO_MODE_INPUT,
@@ -116,68 +144,54 @@ void app_main(void)
     };
     gpio_config(&io_conf);
 
-    // 读取GPIO10状态，低电平=配置模式，高电平=正常运行模式
     int gpio_level = gpio_get_level(CONFIG_MODE_GPIO);
-    g_config_mode = (gpio_level == 0);
+    g_config_mode = true; /* TODO: change back to (gpio_level == 0) when hardware strap is ready. */
 
-    ESP_LOGI(TAG, "GPIO10状态: %d, 模式: %s", gpio_level, config_mode ? "配置模式" : "正常运行模式");
+    ESP_LOGI(TAG, "GPIO%d level: %d, mode: %s",
+             CONFIG_MODE_GPIO,
+             gpio_level,
+             g_config_mode ? "config" : "normal");
 
-    // 初始化配置管理器
     ESP_ERROR_CHECK(config_manager_init());
-
-    // 加载配置
     config_load(&g_config);
 
-    // 初始化音频混音器
     audio_mixer_init(&g_mixer);
     audio_mixer_set_volume(&g_mixer, g_config.master_volume);
 
-    // 初始化I2S输出
     ESP_ERROR_CHECK(i2s_output_init());
 
     if (g_config_mode) {
-        // 配置模式：启动WiFi AP和TCP服务器
-        ESP_LOGI(TAG, "启动配置模式...");
+        ESP_LOGI(TAG, "Starting config mode");
 
-        // 初始化WiFi AP
         ESP_ERROR_CHECK(wifi_ap_init());
 
-        // 获取WiFi信道
         uint8_t channel;
-        wifi_ap_get_channel(&channel);
-        ESP_LOGI(TAG, "WiFi信道: %d", channel);
+        ESP_ERROR_CHECK(wifi_ap_get_channel(&channel));
+        ESP_LOGI(TAG, "WiFi channel: %d", channel);
 
-        // 初始化ESP-NOW接收器
         ESP_ERROR_CHECK(espnow_receiver_init(drum_event_callback));
-
-        // 初始化TCP服务器
         ESP_ERROR_CHECK(tcp_server_init());
 
-        ESP_LOGI(TAG, "配置模式已启动 - WiFi AP和TCP服务器运行中");
+        ESP_LOGI(TAG, "Config mode started: WiFi AP and TCP server are running");
     } else {
-        // 正常运行模式：只启动ESP-NOW
-        ESP_LOGI(TAG, "启动正常运行模式...");
+        ESP_LOGI(TAG, "Starting normal mode");
 
-        // 初始化WiFi（仅用于ESP-NOW，不启动AP）
-        ESP_ERROR_CHECK(wifi_ap_init());
+        ESP_ERROR_CHECK(wifi_espnow_init());
 
-        // 获取WiFi信道
         uint8_t channel;
-        wifi_ap_get_channel(&channel);
-        ESP_LOGI(TAG, "WiFi信道: %d", channel);
+        ESP_ERROR_CHECK(wifi_ap_get_channel(&channel));
+        ESP_LOGI(TAG, "WiFi channel: %d", channel);
 
-        // 初始化ESP-NOW接收器
         ESP_ERROR_CHECK(espnow_receiver_init(drum_event_callback));
 
-        ESP_LOGI(TAG, "正常运行模式已启动 - 仅ESP-NOW运行");
+        ESP_LOGI(TAG, "Normal mode started: ESP-NOW is running");
     }
 
-    ESP_LOGI(TAG, "所有模块初始化完成");
-    ESP_LOGI(TAG, "当前配置 - 音量:%d%%, 音色组:%d, 设备数:%d",
+    ESP_LOGI(TAG, "All modules initialized");
+    ESP_LOGI(TAG, "Current config - volume:%d%%, preset:%d, devices:%d",
              g_config.master_volume, g_config.preset_id, g_config.device_count);
 
-    // 创建音频输出任务
     xTaskCreate(audio_output_task, "audio_output", 4096, NULL, 10, NULL);
 
-    ESP_LOGI(TAG, "系统运行中...");
+    ESP_LOGI(TAG, "System running");
 }

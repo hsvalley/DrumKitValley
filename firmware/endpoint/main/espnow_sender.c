@@ -42,6 +42,7 @@ esp_err_t espnow_sender_init(const uint8_t *hub_mac_addr)
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(8)); // 设置最大功率（10dBm）
 
     // 设置WiFi信道
     ESP_ERROR_CHECK(esp_wifi_set_channel(ESPNOW_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE));
@@ -75,7 +76,7 @@ esp_err_t espnow_sender_init(const uint8_t *hub_mac_addr)
     return ESP_OK;
 }
 
-esp_err_t espnow_send_drum_event(uint8_t direction, uint8_t velocity)
+esp_err_t espnow_send_drum_event(uint8_t velocity, uint8_t angle)
 {
     if (!peer_added) {
         ESP_LOGE(TAG, "未添加对等设备");
@@ -83,8 +84,8 @@ esp_err_t espnow_send_drum_event(uint8_t direction, uint8_t velocity)
     }
 
     espnow_drum_event_t event = {
-        .direction = direction,
-        .velocity = velocity
+        .velocity = velocity,
+        .angle = angle
     };
 
     // 发送数据

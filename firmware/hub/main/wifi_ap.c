@@ -1,55 +1,74 @@
 #include "wifi_ap.h"
-#include "esp_log.h"
-#include "esp_wifi.h"
-#include "esp_event.h"
-#include "nvs_flash.h"
 #include <string.h>
+#include "esp_check.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "esp_netif.h"
+#include "esp_wifi.h"
+#include "nvs_flash.h"
 
-static const char *TAG = "WIFI_AP";
+static const char *TAG = "WIFI";
 
-static void wifi_event_handler(void* arg, esp_event_base_t event_base,
-                               int32_t event_id, void* event_data)
+static void wifi_event_handler(void *arg, esp_event_base_t event_base,
+                               int32_t event_id, void *event_data)
 {
     if (event_id == WIFI_EVENT_AP_STACONNECTED) {
-        wifi_event_ap_staconnected_t* event = (wifi_event_ap_staconnected_t*) event_data;
-        ESP_LOGI(TAG, "客户端连接，MAC: %02x:%02x:%02x:%02x:%02x:%02x",
-             event->mac[0], event->mac[1], event->mac[2], event->mac[3], event->mac[4], event->mac[5]);
+        wifi_event_ap_staconnected_t *event = (wifi_event_ap_staconnected_t *)event_data;
+        ESP_LOGI(TAG, "Station connected, MAC: %02x:%02x:%02x:%02x:%02x:%02x",
+                 event->mac[0], event->mac[1], event->mac[2],
+                 event->mac[3], event->mac[4], event->mac[5]);
     } else if (event_id == WIFI_EVENT_AP_STADISCONNECTED) {
-        wifi_event_ap_stadisconnected_t* event = (wifi_event_ap_stadisconnected_t*) event_data;
-        ESP_LOGI(TAG, "客户端断开，MAC: %02x:%02x:%02x:%02x:%02x:%02x",
-             event->mac[0], event->mac[1], event->mac[2], event->mac[3], event->mac[4], event->mac[5]);
+        wifi_event_ap_stadisconnected_t *event = (wifi_event_ap_stadisconnected_t *)event_data;
+        ESP_LOGI(TAG, "Station disconnected, MAC: %02x:%02x:%02x:%02x:%02x:%02x",
+                 event->mac[0], event->mac[1], event->mac[2],
+                 event->mac[3], event->mac[4], event->mac[5]);
     }
 }
 
-esp_err_t wifi_ap_init(void)
+static esp_err_t wifi_common_init(void)
 {
-    esp_err_t ret;
-
-    // 初始化NVS
-    ret = nvs_flash_init();
+    esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
-    ESP_ERROR_CHECK(ret);
+    ESP_RETURN_ON_ERROR(ret, TAG, "nvs_flash_init failed");
 
-    // 初始化网络接口
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
-    esp_netif_create_default_wifi_ap();
+    ESP_RETURN_ON_ERROR(esp_netif_init(), TAG, "esp_netif_init failed");
+    ESP_RETURN_ON_ERROR(esp_event_loop_create_default(), TAG, "event loop init failed");
 
-    // WiFi初始化
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    ESP_RETURN_ON_ERROR(esp_wifi_init(&cfg), TAG, "esp_wifi_init failed");
 
-    // 注册事件处理器
-    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
-                                                        ESP_EVENT_ANY_ID,
-                                                        &wifi_event_handler,
-                                                        NULL,
-                                                        NULL));
+    ESP_RETURN_ON_ERROR(esp_event_handler_instance_register(WIFI_EVENT,
+                                                            ESP_EVENT_ANY_ID,
+                                                            &wifi_event_handler,
+                                                            NULL,
+                                                            NULL),
+                        TAG, "WiFi event handler register failed");
 
-    // AP配置
+    return ESP_OK;
+}
+
+esp_err_t wifi_ap_init(void)
+{
+    ESP_RETURN_ON_ERROR(wifi_common_init(), TAG, "WiFi common init failed");
+
+    esp_netif_t *ap_netif = esp_netif_create_default_wifi_ap();
+    if (ap_netif == NULL) {
+        ESP_LOGE(TAG, "Failed to create AP netif");
+        return ESP_FAIL;
+    }
+
+    esp_netif_ip_info_t ip_info = {
+        .ip = WIFI_AP_IP,
+        .gw = WIFI_AP_IP,
+        .netmask = WIFI_AP_NETMASK,
+    };
+    ESP_RETURN_ON_ERROR(esp_netif_dhcps_stop(ap_netif), TAG, "DHCP server stop failed");
+    ESP_RETURN_ON_ERROR(esp_netif_set_ip_info(ap_netif, &ip_info), TAG, "AP IP set failed");
+    ESP_RETURN_ON_ERROR(esp_netif_dhcps_start(ap_netif), TAG, "DHCP server start failed");
+
     wifi_config_t wifi_config = {
         .ap = {
             .ssid = WIFI_AP_SSID,
@@ -64,21 +83,34 @@ esp_err_t wifi_ap_init(void)
         },
     };
 
-    // 如果密码为空，使用开放模式
     if (strlen(WIFI_AP_PASSWORD) == 0) {
         wifi_config.ap.authmode = WIFI_AUTH_OPEN;
     }
 
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
-    ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_AP), TAG, "set AP mode failed");
+    ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_AP, &wifi_config), TAG, "set AP config failed");
+    ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "WiFi start failed");
 
-    ESP_LOGI(TAG, "WiFi AP启动成功");
+    ESP_LOGI(TAG, "WiFi AP started");
     ESP_LOGI(TAG, "SSID: %s", WIFI_AP_SSID);
-    ESP_LOGI(TAG, "密码: %s", WIFI_AP_PASSWORD);
-    ESP_LOGI(TAG, "信道: %d", WIFI_AP_CHANNEL);
-    ESP_LOGI(TAG, "IP地址: " IPSTR, IP2STR(&WIFI_AP_IP));
+    ESP_LOGI(TAG, "Password: %s", WIFI_AP_PASSWORD);
+    ESP_LOGI(TAG, "Channel: %d", WIFI_AP_CHANNEL);
+    ESP_LOGI(TAG, "IP address: " IPSTR, IP2STR(&WIFI_AP_IP));
 
+    return ESP_OK;
+}
+
+esp_err_t wifi_espnow_init(void)
+{
+    ESP_RETURN_ON_ERROR(wifi_common_init(), TAG, "WiFi common init failed");
+    esp_netif_create_default_wifi_sta();
+
+    ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_STA), TAG, "set STA mode failed");
+    ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "WiFi start failed");
+    ESP_RETURN_ON_ERROR(esp_wifi_set_channel(WIFI_AP_CHANNEL, WIFI_SECOND_CHAN_NONE),
+                        TAG, "set ESP-NOW channel failed");
+
+    ESP_LOGI(TAG, "WiFi STA started for ESP-NOW, channel: %d", WIFI_AP_CHANNEL);
     return ESP_OK;
 }
 

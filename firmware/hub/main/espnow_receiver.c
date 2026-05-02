@@ -21,9 +21,9 @@ static void espnow_recv_cb(const esp_now_recv_info_t *recv_info, const uint8_t *
     memcpy(&event, data, sizeof(event));
 
     const uint8_t *mac = recv_info->src_addr;
-    ESP_LOGI(TAG, "接收击鼓事件 - MAC:%02X:%02X:%02X:%02X:%02X:%02X, 方向:%d, 力度:%d",
-             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
-             event.direction, event.velocity);
+ //   ESP_LOGI(TAG, "接收击鼓事件 - MAC:%02X:%02X:%02X:%02X:%02X:%02X, 方向:%d, 力度:%d",
+            //  mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
+            //  event.direction, event.velocity);
 
     // 调用回调函数，传递MAC地址
     if (recv_callback) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../services/config_service.dart';
+import '../services/device_manager.dart';
 import '../models/sound_preset.dart';
 
 /// 音色选择页面
@@ -15,9 +15,9 @@ class SoundSelectScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('音色选择'),
       ),
-      body: Consumer<ConfigService>(
-        builder: (context, configService, child) {
-          final currentPresetId = configService.config?.presetId ?? 0;
+      body: Consumer<DeviceManager>(
+        builder: (context, deviceManager, child) {
+          final currentPresetId = deviceManager.config?.presetId ?? 0;
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -49,7 +49,7 @@ class SoundSelectScreen extends StatelessWidget {
                         )
                       : null,
                   onTap: () async {
-                    final success = await configService.setSoundPreset(preset.id);
+                    final success = await deviceManager.setSoundPreset(preset.id);
                     if (success && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('已切换到 ${preset.name} 音色')),

@@ -31,41 +31,41 @@ class DrumConfig {
 
 /// 设备配置
 class DeviceConfig {
-  final int id;
   final String name;
+  final String mac;
   final int sensitivity;
-  final int drumTypeDown;
-  final int drumTypeUp;
-  final int drumTypeHoriz;
+  final int volume;
+  final int drumType;
+  final bool configured;
 
   DeviceConfig({
-    required this.id,
     required this.name,
+    required this.mac,
     required this.sensitivity,
-    required this.drumTypeDown,
-    required this.drumTypeUp,
-    required this.drumTypeHoriz,
+    required this.volume,
+    required this.drumType,
+    required this.configured,
   });
 
   factory DeviceConfig.fromJson(Map<String, dynamic> json) {
     return DeviceConfig(
-      id: json['id'] as int,
       name: json['name'] as String,
+      mac: json['mac'] as String,
       sensitivity: json['sensitivity'] as int,
-      drumTypeDown: json['drum_type_down'] as int,
-      drumTypeUp: json['drum_type_up'] as int,
-      drumTypeHoriz: json['drum_type_horiz'] as int,
+      volume: json['volume'] as int,
+      drumType: json['drum_type'] as int,
+      configured: json['configured'] as bool,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
       'name': name,
+      'mac': mac,
       'sensitivity': sensitivity,
-      'drum_type_down': drumTypeDown,
-      'drum_type_up': drumTypeUp,
-      'drum_type_horiz': drumTypeHoriz,
+      'volume': volume,
+      'drum_type': drumType,
+      'configured': configured,
     };
   }
 }

@@ -2,17 +2,17 @@
 #define CONFIG_MANAGER_H
 
 #include <stdint.h>
+#include <stdbool.h>
 #include "esp_err.h"
 
 #define MAX_DEVICES 8
 
 // 设备配置
 typedef struct {
-    uint8_t device_id;
     uint8_t sensitivity;
-    uint8_t drum_type_down;   // 向下运动时的鼓类型
-    uint8_t drum_type_up;     // 向上运动时的鼓类型
-    uint8_t drum_type_horiz;  // 横向运动时的鼓类型
+    uint8_t volume;
+    uint8_t drum_type;        // 一个端点设备绑定一种鼓
+    bool configured;          // true=已由APP完成配置，false=待APP确认加入
     char mac[18];
     char name[32];
 } device_config_t;

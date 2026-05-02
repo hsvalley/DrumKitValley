@@ -20,7 +20,7 @@ convert_preset() {
     local converted=0
     local skipped=0
 
-    for drum in kick snare hihat crash; do
+    for drum in kick snare openhat hihat tom crash; do
         input="$ASSETS_DIR/samples/$preset/$drum.wav"
         output="$ASSETS_DIR/generated/$preset/${drum}_drum.h"
         array_name="${preset}_${drum}"

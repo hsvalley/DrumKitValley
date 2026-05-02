@@ -210,7 +210,7 @@ dmesg | grep tty
 **端点设备配置示例**:
 ```c
 #define DEVICE_ID 1              // 设备ID（1-8）
-#define DRUM_TYPE 0              // 0=kick, 1=snare, 2=hihat, 3=crash
+#define DRUM_TYPE 0              // 0=Kick, 1=Snare, 2=OpenHat, 3=HiHat, 4=Tom, 5=Crash
 #define ACCEL_THRESHOLD 2.0f     // 加速度阈值
 ```
 

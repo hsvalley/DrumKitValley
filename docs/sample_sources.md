@@ -14,7 +14,9 @@
 **搜索关键词**:
 - `kick drum one shot`
 - `snare drum sample`
-- `hi-hat closed`
+- `open hi-hat`
+- `closed hi-hat`
+- `tom drum sample`
 - `crash cymbal`
 
 **筛选条件**:
@@ -79,14 +81,18 @@
 2. **搜索并下载以下样本**:
    - Kick Drum (底鼓)
    - Snare Drum (军鼓)
-   - Hi-Hat Closed (踩镲)
+   - Open Hi-Hat (开镲)
+   - Closed Hi-Hat (闭镲)
+   - Tom Drum (通鼓)
    - Crash Cymbal (吊镲)
 
 3. **保存到项目目录**:
    ```
    assets/samples/rock/kick.wav
    assets/samples/rock/snare.wav
+   assets/samples/rock/openhat.wav
    assets/samples/rock/hihat.wav
+   assets/samples/rock/tom.wav
    assets/samples/rock/crash.wav
    ```
 
@@ -155,19 +161,25 @@ ffmpeg -i input.wav -af "loudnorm" output.wav
 ### Rock音色组
 - **Kick**: 深沉有力，低频丰富
 - **Snare**: 明亮清脆，有回响
-- **Hi-Hat**: 金属质感，短促
+- **OpenHat**: 金属质感，延音自然
+- **HiHat**: 金属质感，短促
+- **Tom**: 中低频饱满
 - **Crash**: 响亮，持续时间长
 
 ### Jazz音色组
 - **Kick**: 柔和，低频适中
 - **Snare**: 温暖，有刷子质感
-- **Hi-Hat**: 柔和，开合自然
+- **OpenHat**: 柔和，开镲延音自然
+- **HiHat**: 柔和，闭镲短促
+- **Tom**: 温暖，有共鸣
 - **Crash**: 温和，不刺耳
 
 ### Electronic音色组
 - **Kick**: 电子合成，低频强劲
 - **Snare**: 数字化，清晰
-- **Hi-Hat**: 合成音色
+- **OpenHat**: 合成开镲音色
+- **HiHat**: 合成闭镲音色
+- **Tom**: 电子通鼓
 - **Crash**: 电子效果
 
 ## 🎯 快速开始示例
@@ -180,15 +192,17 @@ ffmpeg -i input.wav -af "loudnorm" output.wav
    ```
    这是一个免费的鼓组音色包
 
-2. **下载4个样本**:
-   - 选择kick、snare、hihat、crash
+2. **下载6个样本**:
+   - 选择kick、snare、openhat、hihat、tom、crash
    - 下载为WAV格式
 
 3. **放入项目**:
    ```bash
    cp kick.wav assets/samples/rock/
    cp snare.wav assets/samples/rock/
+   cp openhat.wav assets/samples/rock/
    cp hihat.wav assets/samples/rock/
+   cp tom.wav assets/samples/rock/
    cp crash.wav assets/samples/rock/
    ```
 

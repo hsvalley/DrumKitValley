@@ -17,47 +17,80 @@ class DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: ListTile(
-        leading: _buildDeviceIcon(),
-        title: Text(
-          device.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('向下: ${device.getDrumTypeName(device.drumTypeDown)} | '
-                 '向上: ${device.getDrumTypeName(device.drumTypeUp)} | '
-                 '横向: ${device.getDrumTypeName(device.drumTypeHoriz)}'),
-            Text('MAC: ${device.mac}'),
-            Row(
-              children: [
-                Icon(Icons.battery_full, size: 16, color: _getBatteryColor()),
-                const SizedBox(width: 4),
-                Text('${device.battery}%'),
-                const SizedBox(width: 16),
-                Icon(Icons.signal_cellular_alt, size: 16, color: _getSignalColor()),
-                const SizedBox(width: 4),
-                Text('${device.rssi} dBm'),
-              ],
-            ),
-          ],
-        ),
-        trailing: onDelete != null
-            ? IconButton(
-                icon: const Icon(Icons.delete, color: Colors.red),
-                onPressed: onDelete,
-              )
-            : null,
+      child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDeviceIcon(),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      device.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('鼓类型: ${device.getDrumTypeName(device.drumType)}'),
+                    Text(
+                      '音量: ${device.volume}% | 灵敏度: ${device.sensitivity}%',
+                    ),
+                    if (!device.configured)
+                      const Text(
+                        '待配置',
+                        style: TextStyle(color: Colors.orange),
+                      ),
+                    Text(
+                      'MAC: ${device.mac}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      children: [
+                        _StatusItem(
+                          icon: Icons.battery_full,
+                          color: _getBatteryColor(),
+                          text: '${device.battery}%',
+                        ),
+                        _StatusItem(
+                          icon: Icons.signal_cellular_alt,
+                          color: _getSignalColor(),
+                          text: '${device.rssi} dBm',
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (onDelete != null) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: onDelete,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: '删除',
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildDeviceIcon() {
     IconData icon;
-    // 使用向下运动的鼓类型作为图标
-    switch (device.drumTypeDown) {
+    switch (device.drumType) {
       case 0:
         icon = Icons.album; // 底鼓
         break;
@@ -65,15 +98,24 @@ class DeviceCard extends StatelessWidget {
         icon = Icons.circle; // 军鼓
         break;
       case 2:
-        icon = Icons.radio_button_checked; // 踩镲
+        icon = Icons.radio_button_unchecked; // 开镲
         break;
       case 3:
+        icon = Icons.radio_button_checked; // 闭镲
+        break;
+      case 4:
+        icon = Icons.circle_outlined; // 通鼓
+        break;
+      case 5:
         icon = Icons.lens; // 吊镲
         break;
       default:
         icon = Icons.device_unknown;
     }
-    return Icon(icon, size: 40);
+    return SizedBox(
+      width: 40,
+      child: Icon(icon, size: 40),
+    );
   }
 
   Color _getBatteryColor() {
@@ -86,5 +128,29 @@ class DeviceCard extends StatelessWidget {
     if (device.rssi > -50) return Colors.green;
     if (device.rssi > -70) return Colors.orange;
     return Colors.red;
+  }
+}
+
+class _StatusItem extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  const _StatusItem({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 4),
+        Text(text),
+      ],
+    );
   }
 }

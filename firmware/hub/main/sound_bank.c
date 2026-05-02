@@ -1,50 +1,74 @@
 #include "sound_bank.h"
 #include <stddef.h>
 
-// 临时占位音频数据（实际使用时需要替换为真实音频）
-// 这里使用简单的正弦波作为示例
-static const int16_t dummy_kick[] = {0, 8192, 16384, 8192, 0, -8192, -16384, -8192};
-static const int16_t dummy_snare[] = {0, 12288, 24576, 12288, 0, -12288, -24576, -12288};
-static const int16_t dummy_hihat[] = {0, 4096, 8192, 4096, 0, -4096, -8192, -4096};
-static const int16_t dummy_crash[] = {0, 16384, 32767, 16384, 0, -16384, -32767, -16384};
-
+#include "../../../assets/generated/rock/kick_drum.h"
+#include "../../../assets/generated/rock/snare_drum.h"
+#include "../../../assets/generated/rock/openhat_drum.h"
+#include "../../../assets/generated/rock/hihat_drum.h"
+#include "../../../assets/generated/rock/tom_drum.h"
+#include "../../../assets/generated/rock/crash_drum.h"
+#include "../../../assets/generated/jazz/kick_drum.h"
+#include "../../../assets/generated/jazz/snare_drum.h"
+#include "../../../assets/generated/jazz/openhat_drum.h"
+#include "../../../assets/generated/jazz/hihat_drum.h"
+#include "../../../assets/generated/jazz/tom_drum.h"
+#include "../../../assets/generated/jazz/crash_drum.h"
+#include "../../../assets/generated/electronic/kick_drum.h"
+#include "../../../assets/generated/electronic/snare_drum.h"
+#include "../../../assets/generated/electronic/openhat_drum.h"
+#include "../../../assets/generated/electronic/hihat_drum.h"
+#include "../../../assets/generated/electronic/tom_drum.h"
+#include "../../../assets/generated/electronic/crash_drum.h"
+    
 // 音色预设数组
 static const sound_preset_t presets[] = {
     // Rock预设
     {
         .name = "Rock",
-        .kick_data = dummy_kick,
-        .kick_length = sizeof(dummy_kick) / sizeof(int16_t),
-        .snare_data = dummy_snare,
-        .snare_length = sizeof(dummy_snare) / sizeof(int16_t),
-        .hihat_data = dummy_hihat,
-        .hihat_length = sizeof(dummy_hihat) / sizeof(int16_t),
-        .crash_data = dummy_crash,
-        .crash_length = sizeof(dummy_crash) / sizeof(int16_t),
+        .kick_data = rock_kick_data,
+        .kick_length = sizeof(rock_kick_data) / sizeof(int16_t),
+        .snare_data = rock_snare_data,
+        .snare_length = sizeof(rock_snare_data) / sizeof(int16_t),
+        .openhat_data = rock_openhat_data,
+        .openhat_length = sizeof(rock_openhat_data) / sizeof(int16_t),
+        .hihat_data = rock_hihat_data,
+        .hihat_length = sizeof(rock_hihat_data) / sizeof(int16_t),
+        .tom_data = rock_tom_data,
+        .tom_length = sizeof(rock_tom_data) / sizeof(int16_t),
+        .crash_data = rock_crash_data,
+        .crash_length = sizeof(rock_crash_data) / sizeof(int16_t),
     },
     // Jazz预设
     {
         .name = "Jazz",
-        .kick_data = dummy_kick,
-        .kick_length = sizeof(dummy_kick) / sizeof(int16_t),
-        .snare_data = dummy_snare,
-        .snare_length = sizeof(dummy_snare) / sizeof(int16_t),
-        .hihat_data = dummy_hihat,
-        .hihat_length = sizeof(dummy_hihat) / sizeof(int16_t),
-        .crash_data = dummy_crash,
-        .crash_length = sizeof(dummy_crash) / sizeof(int16_t),
+        .kick_data = jazz_kick_data,
+        .kick_length = sizeof(jazz_kick_data) / sizeof(int16_t),
+        .snare_data = jazz_snare_data,
+        .snare_length = sizeof(jazz_snare_data) / sizeof(int16_t),
+        .openhat_data = jazz_openhat_data,
+        .openhat_length = sizeof(jazz_openhat_data) / sizeof(int16_t),
+        .hihat_data = jazz_hihat_data,
+        .hihat_length = sizeof(jazz_hihat_data) / sizeof(int16_t),
+        .tom_data = jazz_tom_data,
+        .tom_length = sizeof(jazz_tom_data) / sizeof(int16_t),
+        .crash_data = jazz_crash_data,
+        .crash_length = sizeof(jazz_crash_data) / sizeof(int16_t),
     },
     // Electronic预设
     {
         .name = "Electronic",
-        .kick_data = dummy_kick,
-        .kick_length = sizeof(dummy_kick) / sizeof(int16_t),
-        .snare_data = dummy_snare,
-        .snare_length = sizeof(dummy_snare) / sizeof(int16_t),
-        .hihat_data = dummy_hihat,
-        .hihat_length = sizeof(dummy_hihat) / sizeof(int16_t),
-        .crash_data = dummy_crash,
-        .crash_length = sizeof(dummy_crash) / sizeof(int16_t),
+        .kick_data = electronic_kick_data,
+        .kick_length = sizeof(electronic_kick_data) / sizeof(int16_t),
+        .snare_data = electronic_snare_data,
+        .snare_length = sizeof(electronic_snare_data) / sizeof(int16_t),
+        .openhat_data = electronic_openhat_data,
+        .openhat_length = sizeof(electronic_openhat_data) / sizeof(int16_t),
+        .hihat_data = electronic_hihat_data,
+        .hihat_length = sizeof(electronic_hihat_data) / sizeof(int16_t),
+        .tom_data = electronic_tom_data,
+        .tom_length = sizeof(electronic_tom_data) / sizeof(int16_t),
+        .crash_data = electronic_crash_data,
+        .crash_length = sizeof(electronic_crash_data) / sizeof(int16_t),
     }
 };
 
@@ -67,9 +91,15 @@ const int16_t* sound_bank_get_audio(uint8_t preset_id, uint8_t drum_type, uint32
         case DRUM_TYPE_SNARE:
             *length = preset->snare_length;
             return preset->snare_data;
+        case DRUM_TYPE_OPENHAT:
+            *length = preset->openhat_length;
+            return preset->openhat_data;
         case DRUM_TYPE_HIHAT:
             *length = preset->hihat_length;
             return preset->hihat_data;
+        case DRUM_TYPE_TOM:
+            *length = preset->tom_length;
+            return preset->tom_data;
         case DRUM_TYPE_CRASH:
             *length = preset->crash_length;
             return preset->crash_data;

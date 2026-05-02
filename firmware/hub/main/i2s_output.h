@@ -7,9 +7,9 @@
 #include "driver/gpio.h"
 
 // I2S引脚定义
-#define I2S_BCK_PIN     GPIO_NUM_4
-#define I2S_WS_PIN      GPIO_NUM_5
-#define I2S_DATA_PIN    GPIO_NUM_6
+#define I2S_BCK_PIN     GPIO_NUM_16
+#define I2S_WS_PIN      GPIO_NUM_15
+#define I2S_DATA_PIN    GPIO_NUM_17
 
 // I2S配置
 #define I2S_SAMPLE_RATE 44100

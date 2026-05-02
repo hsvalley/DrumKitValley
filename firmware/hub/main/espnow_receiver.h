@@ -6,8 +6,9 @@
 
 // ESP-NOW数据包结构（简化版：只包含方向和力度）
 typedef struct {
-    uint8_t direction;        // 运动方向（向下、向上或横向）
-    uint8_t velocity;         // 击打力度
+    uint8_t velocity;         // 击打力度    
+    uint8_t angle;        // 运动方向, 0-180度,与重力矢量的夹角
+
 } __attribute__((packed)) espnow_drum_event_t;
 
 // 接收回调函数类型

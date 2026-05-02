@@ -117,7 +117,9 @@ cd tools
 # 转换各种鼓声
 python audio_converter.py kick.wav kick_drum.h kick_drum
 python audio_converter.py snare.wav snare_drum.h snare_drum
+python audio_converter.py openhat.wav openhat_drum.h openhat_drum
 python audio_converter.py hihat.wav hihat_drum.h hihat_drum
+python audio_converter.py tom.wav tom_drum.h tom_drum
 python audio_converter.py crash.wav crash_drum.h crash_drum
 ```
 

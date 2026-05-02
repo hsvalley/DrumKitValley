@@ -10,8 +10,12 @@ typedef struct {
     uint32_t kick_length;
     const int16_t *snare_data;
     uint32_t snare_length;
+    const int16_t *openhat_data;
+    uint32_t openhat_length;
     const int16_t *hihat_data;
     uint32_t hihat_length;
+    const int16_t *tom_data;
+    uint32_t tom_length;
     const int16_t *crash_data;
     uint32_t crash_length;
 } sound_preset_t;
@@ -20,8 +24,10 @@ typedef struct {
 typedef enum {
     DRUM_TYPE_KICK = 0,
     DRUM_TYPE_SNARE = 1,
-    DRUM_TYPE_HIHAT = 2,
-    DRUM_TYPE_CRASH = 3
+    DRUM_TYPE_OPENHAT = 2,
+    DRUM_TYPE_HIHAT = 3,
+    DRUM_TYPE_TOM = 4,
+    DRUM_TYPE_CRASH = 5
 } drum_type_t;
 
 /**

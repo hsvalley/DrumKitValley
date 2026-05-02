@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/tcp_client.dart';
 import '../models/device_info.dart';
+import '../models/drum_config.dart';
 
 /// 设备管理服务
 class DeviceManager extends ChangeNotifier {
@@ -8,8 +9,11 @@ class DeviceManager extends ChangeNotifier {
   List<DeviceInfo> _devices = [];
   bool _isConnected = false;
   String? _errorMessage;
+  DrumConfig? _config;
 
   List<DeviceInfo> get devices => _devices;
+  DrumConfig? get config => _config;
+
   bool get isConnected => _isConnected;
   String? get errorMessage => _errorMessage;
 
@@ -52,29 +56,111 @@ class DeviceManager extends ChangeNotifier {
     }
   }
 
-  /// 配对新设备
-  Future<bool> pairDevice(String mac, String name, int drumTypeDown, int drumTypeUp, int drumTypeHoriz) async {
+  /// 移除设备
+  Future<bool> removeDevice(String mac) async {
     try {
       _errorMessage = null;
-      await _tcpClient.pairDevice(mac, name, drumTypeDown, drumTypeUp, drumTypeHoriz);
+      await _tcpClient.removeDevice(mac);
       await refreshDevices();
+      await loadConfig();
       return true;
     } catch (e) {
-      _errorMessage = '配对设备失败: $e';
+      _errorMessage = '移除设备失败: $e';
       notifyListeners();
       return false;
     }
   }
 
-  /// 移除设备
-  Future<bool> removeDevice(int deviceId) async {
+  /// 加载配置
+  Future<void> loadConfig() async {
     try {
       _errorMessage = null;
-      await _tcpClient.removeDevice(deviceId);
-      await refreshDevices();
+      var data = await _tcpClient.getConfig();
+      _config = DrumConfig.fromJson(data);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = '加载配置失败: $e';
+      notifyListeners();
+    }
+  }
+
+  /// 设置音量
+  Future<bool> setVolume(int volume) async {
+    try {
+      _errorMessage = null;
+      await _tcpClient.setVolume(volume);
+      if (_config != null) {
+        _config = DrumConfig(
+          volume: volume,
+          presetId: _config!.presetId,
+          devices: _config!.devices,
+        );
+        notifyListeners();
+      }
       return true;
     } catch (e) {
-      _errorMessage = '移除设备失败: $e';
+      _errorMessage = '设置音量失败: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// 设置音色预设
+  Future<bool> setSoundPreset(int presetId) async {
+    try {
+      _errorMessage = null;
+      await _tcpClient.setSoundPreset(presetId);
+      if (_config != null) {
+        _config = DrumConfig(
+          volume: _config!.volume,
+          presetId: presetId,
+          devices: _config!.devices,
+        );
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      _errorMessage = '设置音色失败: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> setDeviceConfig({
+    required String mac,
+    required String name,
+    required int drumType,
+    required int volume,
+    required int sensitivity,
+  }) async {
+    try {
+      _errorMessage = null;
+      await _tcpClient.setDeviceConfig(
+        mac: mac,
+        name: name,
+        drumType: drumType,
+        volume: volume,
+        sensitivity: sensitivity,
+      );
+      await refreshDevices();
+      await loadConfig();
+      return true;
+    } catch (e) {
+      _errorMessage = '设置设备配置失败: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> setSensitivityByMac(String mac, int sensitivity) async {
+    try {
+      _errorMessage = null;
+      await _tcpClient.setSensitivity(mac, sensitivity);
+      await refreshDevices();
+      await loadConfig();
+      return true;
+    } catch (e) {
+      _errorMessage = '设置灵敏度失败: $e';
       notifyListeners();
       return false;
     }

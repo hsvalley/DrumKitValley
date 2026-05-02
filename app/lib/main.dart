@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'services/device_manager.dart';
 import 'screens/home_screen.dart';
 
 void main() {
@@ -10,13 +12,21 @@ class DrumKitValleyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'DrumKit Valley',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+    return MultiProvider(
+      providers: [
+        // ✅ 先创建 DeviceManager
+        ChangeNotifierProvider<DeviceManager>(
+          create: (_deviceManager) => DeviceManager(),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'DrumKit Valley',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          useMaterial3: true,
+        ),
+        home: const HomeScreen(),
       ),
-      home: const HomeScreen(),
     );
   }
 }

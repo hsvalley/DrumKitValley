@@ -12,6 +12,7 @@ idf_component_register(
     INCLUDE_DIRS "."
     REQUIRES
         esp_wifi
+        esp_netif
         driver
         nvs_flash
         json

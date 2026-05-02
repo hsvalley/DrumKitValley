@@ -1,22 +1,22 @@
 /// 设备信息模型
 class DeviceInfo {
-  final int id;
   final String name;
   final String mac;
-  final int drumTypeDown;
-  final int drumTypeUp;
-  final int drumTypeHoriz;
+  final int drumType;
+  final int volume;
+  final int sensitivity;
+  final bool configured;
   final int battery;
   final int rssi;
   final int lastSeen;
 
   DeviceInfo({
-    required this.id,
     required this.name,
     required this.mac,
-    required this.drumTypeDown,
-    required this.drumTypeUp,
-    required this.drumTypeHoriz,
+    required this.drumType,
+    required this.volume,
+    required this.sensitivity,
+    required this.configured,
     required this.battery,
     required this.rssi,
     required this.lastSeen,
@@ -24,12 +24,12 @@ class DeviceInfo {
 
   factory DeviceInfo.fromJson(Map<String, dynamic> json) {
     return DeviceInfo(
-      id: json['id'] as int,
       name: json['name'] as String,
       mac: json['mac'] as String,
-      drumTypeDown: json['drum_type_down'] as int,
-      drumTypeUp: json['drum_type_up'] as int,
-      drumTypeHoriz: json['drum_type_horiz'] as int,
+      drumType: json['drum_type'] as int,
+      volume: json['volume'] as int,
+      sensitivity: json['sensitivity'] as int,
+      configured: json['configured'] as bool,
       battery: json['battery'] as int,
       rssi: json['rssi'] as int,
       lastSeen: json['last_seen'] as int,
@@ -38,12 +38,12 @@ class DeviceInfo {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
       'name': name,
       'mac': mac,
-      'drum_type_down': drumTypeDown,
-      'drum_type_up': drumTypeUp,
-      'drum_type_horiz': drumTypeHoriz,
+      'drum_type': drumType,
+      'volume': volume,
+      'sensitivity': sensitivity,
+      'configured': configured,
       'battery': battery,
       'rssi': rssi,
       'last_seen': lastSeen,
@@ -53,13 +53,17 @@ class DeviceInfo {
   String getDrumTypeName(int drumType) {
     switch (drumType) {
       case 0:
-        return '底鼓';
+        return '底鼓 (Kick)';
       case 1:
-        return '军鼓';
+        return '军鼓 (Snare)';
       case 2:
-        return '踩镲';
+        return '开镲 (OpenHat)';
       case 3:
-        return '吊镲';
+        return '闭镲 (HiHat)';
+      case 4:
+        return '通鼓 (Tom)';
+      case 5:
+        return '吊镲 (Crash)';
       default:
         return '未知';
     }

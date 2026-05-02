@@ -65,7 +65,9 @@ flutter run
 cd tools
 python audio_converter.py kick.wav kick_drum.h kick_drum
 python audio_converter.py snare.wav snare_drum.h snare_drum
+python audio_converter.py openhat.wav openhat_drum.h openhat_drum
 python audio_converter.py hihat.wav hihat_drum.h hihat_drum
+python audio_converter.py tom.wav tom_drum.h tom_drum
 python audio_converter.py crash.wav crash_drum.h crash_drum
 ```
 
@@ -137,7 +139,7 @@ DrumKitValley/
 
 ```c
 #define DEVICE_ID 1              // 设备ID（1-8）
-#define DRUM_TYPE 0              // 鼓类型（0=kick,1=snare,2=hihat,3=crash）
+#define DRUM_TYPE 0              // 鼓类型（0=Kick,1=Snare,2=OpenHat,3=HiHat,4=Tom,5=Crash）
 #define ACCEL_THRESHOLD 2.0f     // 加速度阈值（g）
 #define SAMPLE_RATE_HZ 1000      // 采样率
 ```

@@ -8,17 +8,23 @@ assets/
 │   ├── rock/            # Rock音色组
 │   │   ├── kick.wav
 │   │   ├── snare.wav
+│   │   ├── openhat.wav
 │   │   ├── hihat.wav
+│   │   ├── tom.wav
 │   │   └── crash.wav
 │   ├── jazz/            # Jazz音色组
 │   │   ├── kick.wav
 │   │   ├── snare.wav
+│   │   ├── openhat.wav
 │   │   ├── hihat.wav
+│   │   ├── tom.wav
 │   │   └── crash.wav
 │   └── electronic/      # Electronic音色组
 │       ├── kick.wav
 │       ├── snare.wav
+│       ├── openhat.wav
 │       ├── hihat.wav
+│       ├── tom.wav
 │       └── crash.wav
 └── generated/           # 转换后的C头文件（自动生成）
     ├── rock/
@@ -38,7 +44,9 @@ assets/
 ### 文件命名
 - `kick.wav` - 底鼓（Kick Drum）
 - `snare.wav` - 军鼓（Snare Drum）
-- `hihat.wav` - 踩镲（Hi-Hat）
+- `openhat.wav` - 开镲（Open Hi-Hat）
+- `hihat.wav` - 闭镲（Hi-Hat）
+- `tom.wav` - 通鼓（Tom）
 - `crash.wav` - 吊镲（Crash Cymbal）
 
 ## 获取音频样本
@@ -74,19 +82,25 @@ cd tools
 # 转换Rock音色组
 python audio_converter.py ../assets/samples/rock/kick.wav ../assets/generated/rock/kick_drum.h rock_kick
 python audio_converter.py ../assets/samples/rock/snare.wav ../assets/generated/rock/snare_drum.h rock_snare
+python audio_converter.py ../assets/samples/rock/openhat.wav ../assets/generated/rock/openhat_drum.h rock_openhat
 python audio_converter.py ../assets/samples/rock/hihat.wav ../assets/generated/rock/hihat_drum.h rock_hihat
+python audio_converter.py ../assets/samples/rock/tom.wav ../assets/generated/rock/tom_drum.h rock_tom
 python audio_converter.py ../assets/samples/rock/crash.wav ../assets/generated/rock/crash_drum.h rock_crash
 
 # 转换Jazz音色组
 python audio_converter.py ../assets/samples/jazz/kick.wav ../assets/generated/jazz/kick_drum.h jazz_kick
 python audio_converter.py ../assets/samples/jazz/snare.wav ../assets/generated/jazz/snare_drum.h jazz_snare
+python audio_converter.py ../assets/samples/jazz/openhat.wav ../assets/generated/jazz/openhat_drum.h jazz_openhat
 python audio_converter.py ../assets/samples/jazz/hihat.wav ../assets/generated/jazz/hihat_drum.h jazz_hihat
+python audio_converter.py ../assets/samples/jazz/tom.wav ../assets/generated/jazz/tom_drum.h jazz_tom
 python audio_converter.py ../assets/samples/jazz/crash.wav ../assets/generated/jazz/crash_drum.h jazz_crash
 
 # 转换Electronic音色组
 python audio_converter.py ../assets/samples/electronic/kick.wav ../assets/generated/electronic/kick_drum.h electronic_kick
 python audio_converter.py ../assets/samples/electronic/snare.wav ../assets/generated/electronic/snare_drum.h electronic_snare
+python audio_converter.py ../assets/samples/electronic/openhat.wav ../assets/generated/electronic/openhat_drum.h electronic_openhat
 python audio_converter.py ../assets/samples/electronic/hihat.wav ../assets/generated/electronic/hihat_drum.h electronic_hihat
+python audio_converter.py ../assets/samples/electronic/tom.wav ../assets/generated/electronic/tom_drum.h electronic_tom
 python audio_converter.py ../assets/samples/electronic/crash.wav ../assets/generated/electronic/crash_drum.h electronic_crash
 ```
 
@@ -111,7 +125,7 @@ convert_preset() {
     local preset=$1
     echo "转换 $preset 音色组..."
 
-    for drum in kick snare hihat crash; do
+    for drum in kick snare openhat hihat tom crash; do
         input="$ASSETS_DIR/samples/$preset/$drum.wav"
         output="$ASSETS_DIR/generated/$preset/${drum}_drum.h"
         array_name="${preset}_${drum}"
@@ -146,17 +160,23 @@ echo "请将这些头文件包含到 firmware/hub/main/sound_bank.c 中"
 // 包含生成的头文件
 #include "../../../assets/generated/rock/kick_drum.h"
 #include "../../../assets/generated/rock/snare_drum.h"
+#include "../../../assets/generated/rock/openhat_drum.h"
 #include "../../../assets/generated/rock/hihat_drum.h"
+#include "../../../assets/generated/rock/tom_drum.h"
 #include "../../../assets/generated/rock/crash_drum.h"
 
 #include "../../../assets/generated/jazz/kick_drum.h"
 #include "../../../assets/generated/jazz/snare_drum.h"
+#include "../../../assets/generated/jazz/openhat_drum.h"
 #include "../../../assets/generated/jazz/hihat_drum.h"
+#include "../../../assets/generated/jazz/tom_drum.h"
 #include "../../../assets/generated/jazz/crash_drum.h"
 
 #include "../../../assets/generated/electronic/kick_drum.h"
 #include "../../../assets/generated/electronic/snare_drum.h"
+#include "../../../assets/generated/electronic/openhat_drum.h"
 #include "../../../assets/generated/electronic/hihat_drum.h"
+#include "../../../assets/generated/electronic/tom_drum.h"
 #include "../../../assets/generated/electronic/crash_drum.h"
 
 // 音色预设数组
@@ -168,8 +188,12 @@ static const sound_preset_t presets[] = {
         .kick_length = rock_kick_length,
         .snare_data = rock_snare_data,
         .snare_length = rock_snare_length,
+        .openhat_data = rock_openhat_data,
+        .openhat_length = rock_openhat_length,
         .hihat_data = rock_hihat_data,
         .hihat_length = rock_hihat_length,
+        .tom_data = rock_tom_data,
+        .tom_length = rock_tom_length,
         .crash_data = rock_crash_data,
         .crash_length = rock_crash_length,
     },
@@ -180,8 +204,12 @@ static const sound_preset_t presets[] = {
         .kick_length = jazz_kick_length,
         .snare_data = jazz_snare_data,
         .snare_length = jazz_snare_length,
+        .openhat_data = jazz_openhat_data,
+        .openhat_length = jazz_openhat_length,
         .hihat_data = jazz_hihat_data,
         .hihat_length = jazz_hihat_length,
+        .tom_data = jazz_tom_data,
+        .tom_length = jazz_tom_length,
         .crash_data = jazz_crash_data,
         .crash_length = jazz_crash_length,
     },
@@ -192,8 +220,12 @@ static const sound_preset_t presets[] = {
         .kick_length = electronic_kick_length,
         .snare_data = electronic_snare_data,
         .snare_length = electronic_snare_length,
+        .openhat_data = electronic_openhat_data,
+        .openhat_length = electronic_openhat_length,
         .hihat_data = electronic_hihat_data,
         .hihat_length = electronic_hihat_length,
+        .tom_data = electronic_tom_data,
+        .tom_length = electronic_tom_length,
         .crash_data = electronic_crash_data,
         .crash_length = electronic_crash_length,
     }
@@ -211,7 +243,7 @@ static const sound_preset_t presets[] = {
 
 **单个样本大小** = 44100 × 2 = 88,200 字节 ≈ 86 KB
 
-**完整音色组** (4个鼓) ≈ 344 KB
+**完整音色组** (6个鼓) ≈ 516 KB
 
 **3个音色组总计** ≈ 1 MB
 
@@ -234,7 +266,7 @@ static const sound_preset_t presets[] = {
 
 如果你想快速测试，可以：
 
-1. 从Freesound.org下载4个鼓声样本
+1. 从Freesound.org下载6个鼓声样本
 2. 使用Audacity转换为正确格式
 3. 放入 `assets/samples/rock/` 目录
 4. 运行转换脚本

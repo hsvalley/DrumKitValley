@@ -31,7 +31,10 @@
 // 鼓类型定义
 #define DRUM_TYPE_KICK 0
 #define DRUM_TYPE_SNARE 1
-#define DRUM_TYPE_HIHAT 2
-#define DRUM_TYPE_CRASH 3
+#define DRUM_TYPE_OPENHAT 2
+#define DRUM_TYPE_HIHAT 3
+#define DRUM_TYPE_TOM 4
+#define DRUM_TYPE_CRASH 5
+#define DRUM_TYPE_MAX DRUM_TYPE_CRASH
 
 #endif // CONFIG_H

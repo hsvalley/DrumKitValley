@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/device_manager.dart';
-import '../services/config_service.dart';
-import '../widgets/volume_control.dart';
 import 'device_list_screen.dart';
 import 'sound_select_screen.dart';
 import 'settings_screen.dart';
@@ -15,24 +13,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late DeviceManager _deviceManager;
-  late ConfigService _configService;
   bool _isConnecting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _deviceManager = DeviceManager();
-    _configService = ConfigService(_deviceManager.tcpClient);
-  }
 
   Future<void> _connect() async {
     setState(() => _isConnecting = true);
 
-    bool success = await _deviceManager.connect();
+    // ✅ 从 context 获取 DeviceManager
+    final deviceManager = context.read<DeviceManager>();
+    bool success = await deviceManager.connect();
 
     if (success) {
-      await _configService.loadConfig();
+      await deviceManager.loadConfig();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('连接成功')),
@@ -41,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_deviceManager.errorMessage ?? '连接失败')),
+          SnackBar(content: Text(deviceManager.errorMessage ?? '连接失败')),
         );
       }
     }
@@ -51,37 +42,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: _deviceManager),
-        ChangeNotifierProvider.value(value: _configService),
-      ],
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('DrumKit Valley'),
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          actions: [
-            Consumer<DeviceManager>(
-              builder: (context, manager, child) {
-                return IconButton(
-                  icon: Icon(
-                    manager.isConnected ? Icons.wifi : Icons.wifi_off,
-                    color: manager.isConnected ? Colors.green : Colors.red,
-                  ),
-                  onPressed: manager.isConnected ? null : _connect,
-                );
-              },
-            ),
-          ],
-        ),
-        body: Consumer<DeviceManager>(
-          builder: (context, manager, child) {
-            if (!manager.isConnected) {
-              return _buildConnectView();
-            }
-            return _buildMainView();
-          },
-        ),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('DrumKit Valley'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          Consumer<DeviceManager>(
+            builder: (context, manager, child) {
+              return IconButton(
+                icon: Icon(
+                  manager.isConnected ? Icons.wifi : Icons.wifi_off,
+                  color: manager.isConnected ? Colors.green : Colors.red,
+                ),
+                onPressed: manager.isConnected ? null : _connect,
+              );
+            },
+          ),
+        ],
+      ),
+      body: Consumer<DeviceManager>(
+        builder: (context, manager, child) {
+          if (!manager.isConnected) {
+            return _buildConnectView();
+          }
+          return _buildMainView();
+        },
       ),
     );
   }
@@ -126,8 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 音量控制
-          const VolumeControl(),
-          const SizedBox(height: 20),
+          // const VolumeControl(),
+          // const SizedBox(height: 20),
 
           // 功能卡片
           _buildFeatureCard(
@@ -135,9 +120,12 @@ class _HomeScreenState extends State<HomeScreen> {
             title: '设备管理',
             subtitle: '查看和管理连接的设备',
             onTap: () {
+              // ✅ 简化：直接跳转，Provider 在顶层
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const DeviceListScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const DeviceListScreen(),
+                ),
               );
             },
           ),
@@ -150,7 +138,9 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const SoundSelectScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const SoundSelectScreen(),
+                ),
               );
             },
           ),
@@ -159,11 +149,13 @@ class _HomeScreenState extends State<HomeScreen> {
           _buildFeatureCard(
             icon: Icons.settings,
             title: '设置',
-            subtitle: '调整灵敏度和其他参数',
+            subtitle: '调整音量和系统信息',
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const SettingsScreen(),
+                ),
               );
             },
           ),
@@ -191,7 +183,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _deviceManager.disconnect();
+    // ✅ 注意：不要在 dispose 中调用 disconnect
+    // 因为 DeviceManager 是全局的，断开连接应该由用户主动操作
     super.dispose();
   }
 }

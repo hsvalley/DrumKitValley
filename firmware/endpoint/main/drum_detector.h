@@ -25,7 +25,22 @@ typedef struct {
     uint32_t last_trigger_time; // 上次触发时间
     float peak_accel;           // 峰值加速度
     uint32_t debounce_time_ms;  // 防抖时间
+
     gravity_estimator_t gravity_est; // 重力估计器
+
+    int state; // 状态机状态 (0=等待触发, 1=第一个开始, 2=第一个结束, 3=第二个开始，4=第二个结束)
+    drum_direction_t direction; // 击打方向
+
+    float peak_magnitude_1; // 第一个峰值加速度
+    mpu6500_accel_t peak_accel_1;
+     uint32_t trigger_time_1; // 第一个触发时间  
+
+    float peak_magnitude_2; // 第二个峰值加速度
+    mpu6500_accel_t peak_accel_2;
+    uint32_t trigger_time_2; // 第二个触发时间
+
+    float valley_accel; // 谷值的加速度
+
 } drum_detector_t;
 
 /**
@@ -49,17 +64,6 @@ void drum_detector_remove_gravity(drum_detector_t *detector,
                                   mpu6500_accel_t *linear_accel);
 
 /**
- * @brief 检测击鼓事件
- *
- * @param detector 检测器实例
- * @param accel 加速度数据
- * @param velocity 输出力度值（0-127）
- * @return true 检测到击打
- * @return false 未检测到击打
- */
-bool drum_detector_detect(drum_detector_t *detector, const mpu6500_accel_t *accel, uint8_t *velocity);
-
-/**
  * @brief 检测击鼓事件（带方向信息）
  *
  * @param detector 检测器实例
@@ -71,8 +75,8 @@ bool drum_detector_detect(drum_detector_t *detector, const mpu6500_accel_t *acce
  */
 bool drum_detector_detect_with_direction(drum_detector_t *detector,
                                          const mpu6500_accel_t *accel,
-                                         uint8_t *velocity,
-                                         drum_direction_t *direction);
+                                         uint8_t *ret_velocity,
+                                         uint8_t *ret_angle);
 
 /**
  * @brief 计算击打方向与重力的夹角

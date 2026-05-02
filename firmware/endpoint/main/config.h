@@ -4,8 +4,10 @@
 #include <stdint.h>
 
 // I2C配置
-#define I2C_MASTER_SCL_IO           9
-#define I2C_MASTER_SDA_IO           8
+//#define I2C_MASTER_SCL_IO           9
+//#define I2C_MASTER_SDA_IO           8
+#define I2C_MASTER_SCL_IO           5
+#define I2C_MASTER_SDA_IO           4
 #define I2C_MASTER_NUM              0
 #define I2C_MASTER_FREQ_HZ          400000
 #define I2C_MASTER_TX_BUF_DISABLE   0
@@ -19,14 +21,14 @@
 #define MPU6500_ACCEL_XOUT_H        0x3B
 
 // 击鼓检测配置
-#define ACCEL_THRESHOLD             2.5f    // 加速度阈值（g）
-#define DEBOUNCE_TIME_MS            50      // 防抖时间
+#define ACCEL_THRESHOLD             1.5f    // 加速度阈值（g）
+#define DEBOUNCE_TIME_MS            100      // 防抖时间
 #define VELOCITY_MAX_ACCEL          8.0f    // 最大加速度映射
 #define SAMPLE_RATE_HZ              100     // 采样率
 
 // 设备配置
 #define DEVICE_ID                   1       // 设备ID（需要配对时修改）
-#define DRUM_TYPE                   0       // 鼓类型（0=kick,1=snare,2=hihat,3=crash）
+#define DRUM_TYPE                   0       // 鼓类型（0=Kick,1=Snare,2=OpenHat,3=HiHat,4=Tom,5=Crash）
 
 // ESP-NOW配置
 #define ESPNOW_WIFI_CHANNEL         1       // WiFi信道

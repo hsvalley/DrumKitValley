@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../services/config_service.dart';
+import '../services/device_manager.dart';
 
 /// 音量控制组件
 class VolumeControl extends StatelessWidget {
@@ -8,9 +8,9 @@ class VolumeControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ConfigService>(
-      builder: (context, configService, child) {
-        final volume = configService.config?.volume ?? 80;
+    return Consumer<DeviceManager>(
+      builder: (context, deviceManager, child) {
+        final volume = deviceManager.config?.volume ?? 80;
 
         return Card(
           child: Padding(
@@ -41,7 +41,7 @@ class VolumeControl extends StatelessWidget {
                   divisions: 20,
                   label: '$volume%',
                   onChanged: (value) {
-                    configService.setVolume(value.toInt());
+                    deviceManager.setVolume(value.toInt());
                   },
                 ),
               ],

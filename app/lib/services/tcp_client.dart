@@ -9,13 +9,18 @@ class TcpClient {
   int _seqCounter = 0;
   final Map<int, Completer<Map<String, dynamic>>> _pendingRequests = {};
   StreamSubscription? _subscription;
+  String _rxBuffer = '';
 
   bool get isConnected => _socket != null;
 
   /// 连接到服务器
   Future<void> connect(String host, int port) async {
     try {
-      _socket = await Socket.connect(host, port, timeout: const Duration(seconds: 5));
+      _socket = await Socket.connect(
+        host,
+        port,
+        timeout: const Duration(seconds: 5),
+      );
       _subscription = _socket!.listen(
         _handleData,
         onError: (error) {
@@ -39,6 +44,7 @@ class TcpClient {
     _subscription?.cancel();
     _socket?.destroy();
     _socket = null;
+    _rxBuffer = '';
 
     // 取消所有待处理的请求
     for (var completer in _pendingRequests.values) {
@@ -52,15 +58,20 @@ class TcpClient {
   /// 处理接收到的数据
   void _handleData(List<int> data) {
     try {
-      String jsonStr = utf8.decode(data).trim();
-      if (jsonStr.isEmpty) return;
+      _rxBuffer += utf8.decode(data);
+      while (_rxBuffer.contains('\n')) {
+        final lineEnd = _rxBuffer.indexOf('\n');
+        final jsonStr = _rxBuffer.substring(0, lineEnd).trim();
+        _rxBuffer = _rxBuffer.substring(lineEnd + 1);
+        if (jsonStr.isEmpty) continue;
 
-      Map<String, dynamic> response = jsonDecode(jsonStr);
-      int seq = response['seq'] as int;
+        Map<String, dynamic> response = jsonDecode(jsonStr);
+        int seq = response['seq'] as int;
 
-      if (_pendingRequests.containsKey(seq)) {
-        _pendingRequests[seq]!.complete(response);
-        _pendingRequests.remove(seq);
+        if (_pendingRequests.containsKey(seq)) {
+          _pendingRequests[seq]!.complete(response);
+          _pendingRequests.remove(seq);
+        }
       }
     } catch (e) {
       print('解析响应失败: $e');
@@ -83,11 +94,11 @@ class TcpClient {
       'params': params ?? {},
     };
 
-    String jsonStr = '${jsonEncode(request)}\n';
-    _socket!.write(jsonStr);
-
     Completer<Map<String, dynamic>> completer = Completer();
     _pendingRequests[seq] = completer;
+
+    String jsonStr = '${jsonEncode(request)}\n';
+    _socket!.write(jsonStr);
 
     return completer.future.timeout(
       const Duration(seconds: 5),
@@ -106,7 +117,9 @@ class TcpClient {
     }
 
     List devices = response['data']['devices'] as List;
-    return devices.map((d) => DeviceInfo.fromJson(d as Map<String, dynamic>)).toList();
+    return devices
+        .map((d) => DeviceInfo.fromJson(d as Map<String, dynamic>))
+        .toList();
   }
 
   /// 设置音量
@@ -118,13 +131,33 @@ class TcpClient {
   }
 
   /// 设置灵敏度
-  Future<void> setSensitivity(int deviceId, int sensitivity) async {
+  Future<void> setSensitivity(String mac, int sensitivity) async {
     var response = await sendCommand('set_sensitivity', {
-      'device_id': deviceId,
+      'mac': mac,
       'sensitivity': sensitivity,
     });
     if (response['status'] != 'ok') {
       throw Exception(response['error'] ?? '设置灵敏度失败');
+    }
+  }
+
+  /// 设置单个端点设备配置
+  Future<void> setDeviceConfig({
+    required String mac,
+    required String name,
+    required int drumType,
+    required int volume,
+    required int sensitivity,
+  }) async {
+    var response = await sendCommand('set_device_config', {
+      'mac': mac,
+      'name': name,
+      'drum_type': drumType,
+      'volume': volume,
+      'sensitivity': sensitivity,
+    });
+    if (response['status'] != 'ok') {
+      throw Exception(response['error'] ?? '设置设备配置失败');
     }
   }
 
@@ -147,25 +180,10 @@ class TcpClient {
     return response['data'] as Map<String, dynamic>;
   }
 
-  /// 配对设备
-  Future<int> pairDevice(String mac, String name, int drumTypeDown, int drumTypeUp, int drumTypeHoriz) async {
-    var response = await sendCommand('pair_device', {
-      'mac': mac,
-      'name': name,
-      'drum_type_down': drumTypeDown,
-      'drum_type_up': drumTypeUp,
-      'drum_type_horiz': drumTypeHoriz,
-    });
-    if (response['status'] != 'ok') {
-      throw Exception(response['error'] ?? '配对设备失败');
-    }
-    return response['data']['device_id'] as int;
-  }
-
   /// 移除设备
-  Future<void> removeDevice(int deviceId) async {
+  Future<void> removeDevice(String mac) async {
     var response = await sendCommand('remove_device', {
-      'device_id': deviceId,
+      'mac': mac,
     });
     if (response['status'] != 'ok') {
       throw Exception(response['error'] ?? '移除设备失败');

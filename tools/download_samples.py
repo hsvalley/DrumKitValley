@@ -16,7 +16,9 @@ SAMPLE_SOURCES = {
     "rock": {
         "kick": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",  # 需要替换
         "snare": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",
+        "openhat": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",
         "hihat": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",
+        "tom": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",
         "crash": "https://freesound.org/data/previews/XXX/XXX-hq.mp3",
     },
     # 更多音色组...
@@ -44,7 +46,7 @@ def main():
     print()
     print("推荐网站:")
     print("1. Freesound.org - https://freesound.org/")
-    print("   搜索: 'kick drum', 'snare drum', 'hi-hat', 'crash cymbal'")
+    print("   搜索: 'kick drum', 'snare drum', 'open hi-hat', 'closed hi-hat', 'tom drum', 'crash cymbal'")
     print("   筛选: CC0 或 Public Domain 许可")
     print()
     print("2. 99Sounds - https://99sounds.org/")
