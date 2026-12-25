@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DrumKit Valley 隐私政策</title>
+  <style>
+    :root {
+      --purple-1: #6e5bff;
+      --purple-2: #1c1145;
+      --text: #241c4f;
+      --muted: #6b648a;
+      --bg: #f6f4ff;
+      --card: #ffffff;
+      --accent: #2bb8d9;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: linear-gradient(135deg, var(--purple-1), var(--purple-2));
+      color: #fff;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    header h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.25;
+    }
+    header p {
+      margin: 0;
+      color: #d9d2ff;
+      font-size: 15px;
+    }
+    main {
+      max-width: 860px;
+      margin: -26px auto 0;
+      padding: 0 20px 56px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 30px 28px;
+      box-shadow: 0 10px 40px rgba(35, 24, 90, 0.10);
+    }
+    h2 {
+      font-size: 19px;
+      margin: 30px 0 10px;
+      padding-left: 12px;
+      border-left: 4px solid var(--purple-1);
+      line-height: 1.4;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    p { margin: 10px 0; }
+    ul { margin: 10px 0; padding-left: 22px; }
+    li { margin: 6px 0; }
+    .highlight {
+      background: #f1eeff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #33258c;
+      font-weight: 600;
+      margin: 18px 0;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 18px;
+    }
+    a { color: var(--purple-1); text-decoration: none; border-bottom: 1px solid rgba(110, 91, 255, 0.35); }
+    a:hover { border-bottom-color: var(--purple-1); }
+    code {
+      background: #f1eeff;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.92em;
+      color: #33258c;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 520px) {
+      .card { padding: 22px 18px; border-radius: 14px; }
+      header { padding: 42px 18px 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="badge">DRUMKIT VALLEY · PRIVACY</span>
+    <h1>DrumKit Valley 隐私政策</h1>
+    <p>无线电子架子鼓控制应用 · 隐私与权限说明</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>一、概述</h2>
+      <p>
+        DrumKit Valley（以下简称“本应用”）是一款无线电子架子鼓控制应用，由个人开发者
+        hsvalley 独立开发和运营。本应用通过局域网与用户自有的架子鼓中心设备通信。
+        我们非常重视你的隐私，本应用<strong>不收集、不存储、不上传任何个人信息</strong>。
+      </p>
+      <div class="meta">
+        <span>生效日期：2026 年 2 月 17 日</span>
+        <span>最近更新：2026 年 2 月 17 日</span>
+        <span>适用平台：Android</span>
+      </div>
+
+      <h2>二、我们不收集哪些信息</h2>
+      <p>
+        本应用不要求注册账号，不收集姓名、手机号、邮箱、位置、通讯录、相册、麦克风、
+        相机、设备标识符（如 IMEI、OAID）等任何个人信息，也不包含广告或行为统计分析 SDK。
+      </p>
+
+      <h2>三、应用权限说明</h2>
+      <ul>
+        <li>
+          <strong>网络访问（<code>android.permission.INTERNET</code>）</strong>：
+          用于通过局域网连接你的架子鼓中心设备（默认地址 <code>192.168.4.1:8080</code>），
+          发送音量、音色、灵敏度等控制指令。
+        </li>
+        <li>
+          <strong>查看网络状态（<code>android.permission.ACCESS_NETWORK_STATE</code>）</strong>：
+          用于判断当前是否已连接架子鼓设备的无线网络，并在未连接时给出提示。
+        </li>
+      </ul>
+      <p>除上述两项权限外，本应用不申请其他系统权限。</p>
+
+      <h2>四、设备通信数据</h2>
+      <p>
+        应用与硬件设备之间传输的设备名称、MAC 地址、电量、信号强度、音量与灵敏度配置等数据，
+        仅用于在本地展示和调整你的架子鼓设置，不会离开你的手机与局域网，
+        也不会被我们获取或保存。
+      </p>
+
+      <h2>五、演示模式</h2>
+      <p>
+        演示模式使用内置示例数据，不连接真实设备，也不涉及网络通信。
+        退出演示模式后，示例数据会被清空。
+      </p>
+
+      <h2>六、第三方服务</h2>
+      <p>
+        本应用未接入任何第三方 SDK 或第三方服务，不会向任何第三方共享或转让你的信息。
+      </p>
+
+      <h2>七、数据存储与保留</h2>
+      <p>
+        本应用不设服务器，也不在云端保存任何数据。应用内展示的设备列表和配置信息
+        均来自你本地连接的硬件设备，仅在应用运行期间保留于内存中；退出或关闭应用后不会持久化保存。
+      </p>
+
+      <h2>八、未成年人保护</h2>
+      <p>
+        本应用不收集任何个人信息，适合包括未成年人在内的所有用户使用。
+        如监护人发现任何与本应用相关的隐私问题，可通过下方联系方式与我们联系。
+      </p>
+
+      <h2>九、隐私政策的更新</h2>
+      <p>
+        我们可能会根据功能变化或法律法规要求更新本政策。更新后的政策将在本页面发布，
+        并标注新的更新日期。若涉及重大变更，我们会在应用内以显著方式提示。
+      </p>
+
+      <div class="highlight">
+        简单来说：本应用不联网收集任何数据，只需要局域网权限来控制你自己的架子鼓。
+      </div>
+
+      <h2>十、联系我们</h2>
+      <p>
+        如对本隐私政策有任何疑问、意见或建议，请通过以下方式与我们联系：
+      </p>
+      <ul>
+        <li>联系邮箱：<a href="mailto:hs_valley@hotmail.com">hs_valley@hotmail.com</a></li>
+        <li>项目主页 / Issue：<a href="https://github.com/hsvalley/DrumKitValley" target="_blank" rel="noopener">github.com/hsvalley/DrumKitValley</a></li>
+      </ul>
+      <p>我们会在收到后的合理时间内回复。</p>
+    </div>
+
+    <footer>
+      © 2026 DrumKit Valley · 本页面为 DrumKit Valley Android 应用的官方隐私政策
+    </footer>
+  </main>
+</body>
+</html>

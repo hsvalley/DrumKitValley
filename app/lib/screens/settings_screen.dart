@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/device_manager.dart';
 import '../widgets/volume_control.dart';
+import 'privacy_policy_screen.dart';
 
 /// Settings page.
 class SettingsScreen extends StatelessWidget {
@@ -19,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
 
           if (config == null) {
             return const Center(
-              child: CircularProgressIndicator(),
+              child: Text('请先连接设备'),
             );
           }
 
@@ -28,6 +29,23 @@ class SettingsScreen extends StatelessWidget {
             children: [
               const VolumeControl(),
               const SizedBox(height: 24),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('隐私政策'),
+                  subtitle: const Text('查看本应用的隐私与权限说明'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PrivacyPolicyScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.info_outline),

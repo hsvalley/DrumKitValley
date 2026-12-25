@@ -50,6 +50,30 @@ class DeviceInfo {
     };
   }
 
+  DeviceInfo copyWith({
+    String? name,
+    String? mac,
+    int? drumType,
+    int? volume,
+    int? sensitivity,
+    bool? configured,
+    int? battery,
+    int? rssi,
+    int? lastSeen,
+  }) {
+    return DeviceInfo(
+      name: name ?? this.name,
+      mac: mac ?? this.mac,
+      drumType: drumType ?? this.drumType,
+      volume: volume ?? this.volume,
+      sensitivity: sensitivity ?? this.sensitivity,
+      configured: configured ?? this.configured,
+      battery: battery ?? this.battery,
+      rssi: rssi ?? this.rssi,
+      lastSeen: lastSeen ?? this.lastSeen,
+    );
+  }
+
   String getDrumTypeName(int drumType) {
     switch (drumType) {
       case 0:

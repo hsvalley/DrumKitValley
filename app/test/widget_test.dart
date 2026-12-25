@@ -1,30 +1,54 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:drumkit_valley/main.dart';
+import 'package:drumkit_valley/services/device_manager.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('home shows connect button and demo entry', (tester) async {
+    await tester.pumpWidget(const DrumKitValleyApp());
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('未连接到架子鼓'), findsOneWidget);
+    expect(find.text('连接'), findsOneWidget);
+    expect(find.text('演示模式（无需硬件）'), findsOneWidget);
+  });
+
+  testWidgets('demo mode exposes sample devices and config', (tester) async {
+    final manager = DeviceManager();
+    await tester.runAsync(() async {
+      await manager.enterDemoMode();
+    });
+    await tester.pumpWidget(DrumKitValleyApp(manager: manager));
+    await tester.pumpAndSettle();
+
+    expect(find.text('设备管理'), findsOneWidget);
+    expect(manager.isConnected, isTrue);
+    expect(manager.devices.length, 4);
+    expect(manager.config?.volume, 80);
+    expect(manager.config?.presetId, 0);
+
+    await tester.runAsync(() async {
+      await manager.setVolume(55);
+      await manager.setSoundPreset(2);
+      await manager.setDeviceConfig(
+        mac: 'D4:8A:FC:12:34:04',
+        name: '通鼓',
+        drumType: 4,
+        volume: 70,
+        sensitivity: 66,
+      );
+      await manager.removeDevice('D4:8A:FC:12:34:03');
+    });
+
+    expect(manager.config?.volume, 55);
+    expect(manager.config?.presetId, 2);
+    expect(manager.devices.length, 3);
+    final tom = manager.devices.firstWhere((d) => d.mac == 'D4:8A:FC:12:34:04');
+    expect(tom.configured, isTrue);
+    expect(tom.sensitivity, 66);
+
+    manager.exitDemoMode();
+    expect(manager.isConnected, isFalse);
+    expect(manager.devices, isEmpty);
   });
 }

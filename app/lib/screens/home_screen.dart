@@ -49,6 +49,13 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Consumer<DeviceManager>(
             builder: (context, manager, child) {
+              if (manager.isDemoMode) {
+                return IconButton(
+                  icon: const Icon(Icons.exit_to_app),
+                  tooltip: '退出演示模式',
+                  onPressed: manager.exitDemoMode,
+                );
+              }
               return IconButton(
                 icon: Icon(
                   manager.isConnected ? Icons.wifi : Icons.wifi_off,
@@ -99,17 +106,55 @@ class _HomeScreenState extends State<HomeScreen> {
                 : const Icon(Icons.wifi),
             label: Text(_isConnecting ? '连接中...' : '连接'),
           ),
+          const SizedBox(height: 8),
+          if (context.watch<DeviceManager>().showDemoEntry)
+            TextButton.icon(
+              onPressed: _isConnecting
+                  ? null
+                  : () => context.read<DeviceManager>().enterDemoMode(),
+              icon: const Icon(Icons.play_circle_outline),
+              label: const Text('演示模式（无需硬件）'),
+            ),
         ],
       ),
     );
   }
 
   Widget _buildMainView() {
+    final isDemo = context.read<DeviceManager>().isDemoMode;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (isDemo) ...[
+            Card(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '演示模式：当前显示内置示例设备，不会与真实硬件通信',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           // 音量控制
           // const VolumeControl(),
           // const SizedBox(height: 20),

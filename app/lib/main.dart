@@ -8,23 +8,30 @@ void main() {
 }
 
 class DrumKitValleyApp extends StatelessWidget {
-  const DrumKitValleyApp({super.key});
+  /// Optional manager injection, used by tests / screenshot generation.
+  final DeviceManager? manager;
+
+  /// Optional theme override, used by tests / screenshot generation.
+  final ThemeData? theme;
+
+  const DrumKitValleyApp({super.key, this.manager, this.theme});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // ✅ 先创建 DeviceManager
         ChangeNotifierProvider<DeviceManager>(
-          create: (_deviceManager) => DeviceManager(),
+          create: (_) => manager ?? DeviceManager(),
         ),
       ],
       child: MaterialApp(
         title: 'DrumKit Valley',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
+        debugShowCheckedModeBanner: false,
+        theme: theme ??
+            ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+              useMaterial3: true,
+            ),
         home: const HomeScreen(),
       ),
     );
