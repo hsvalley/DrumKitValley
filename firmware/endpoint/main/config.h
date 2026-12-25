@@ -4,8 +4,12 @@
 #include <stdint.h>
 
 // I2C配置
-//#define I2C_MASTER_SCL_IO           9
-//#define I2C_MASTER_SDA_IO           8
+// MPU6500 的 SDA/SCL 接在 ESP32-C3 的【芯片引脚】pin9 / pin10 上：
+//   chip pin9  = MTMS = GPIO4  -> SDA
+//   chip pin10 = MTDI = GPIO5  -> SCL
+// 注意区分"芯片引脚号"和"GPIO 编号"：ESP32-C3 的 JTAG 四脚依次是
+//   MTMS=GPIO4 / MTDI=GPIO5 / MTCK=GPIO6 / MTDO=GPIO7
+// 曾经按 GPIO8/GPIO9 去理解，实测总线上扫不到任何器件，是误读。
 #define I2C_MASTER_SCL_IO           5
 #define I2C_MASTER_SDA_IO           4
 #define I2C_MASTER_NUM              0
@@ -22,7 +26,7 @@
 
 // 击鼓检测配置
 #define ACCEL_THRESHOLD             1.5f    // 加速度阈值（g）
-#define DEBOUNCE_TIME_MS            100      // 防抖时间
+#define DEBOUNCE_TIME_MS            150      // 防抖时间/反向检测时间（毫秒）
 #define VELOCITY_MAX_ACCEL          8.0f    // 最大加速度映射
 #define SAMPLE_RATE_HZ              100     // 采样率
 

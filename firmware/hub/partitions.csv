@@ -1,4 +1,7 @@
 # Name,   Type, SubType, Offset,  Size, Flags
+# 注意：nvs / phy_init 的 offset 不要改动，否则会丢掉已配对设备与 RF 校准数据。
+# factory 原为 3M（app 已占 81%）；flash 为 16MB，故扩到 8M。
+# 8M 是 ESP32-S3 上安全的单 app 分区尺寸（IROM/DROM mmap 窗口各 32MB）。
 nvs,      data, nvs,     0x9000,  0x6000,
 phy_init, data, phy,     0xf000,  0x1000,
-factory,  app,  factory, 0x10000, 3M,
+factory,  app,  factory, 0x10000, 8M,

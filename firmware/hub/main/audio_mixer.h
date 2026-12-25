@@ -6,7 +6,7 @@
 #include <stddef.h>
 
 #define MAX_VOICES 8              // 最大同时发声数
-#define SAMPLE_RATE 44100         // 采样率
+#define SAMPLE_RATE 48000         // 采样率
 #define BUFFER_SIZE 512           // DMA缓冲区大小
 
 // Voice结构（单个发声通道）

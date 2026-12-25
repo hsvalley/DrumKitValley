@@ -32,10 +32,17 @@ def wav_to_c_array(wav_file, output_file, array_name):
             print(f"  总帧数: {n_frames}")
 
             # 验证格式
+            # 位深必须是 16-bit：本脚本按“每 2 字节一个样本”解析，
+            # 24-bit 等其它位深会被错位读取、产出垃圾数据，所以直接报错退出。
             if sample_width != 2:
-                print(f"警告: 采样位深不是16-bit，可能需要转换")
-            if framerate != 44100:
-                print(f"警告: 采样率不是44.1kHz，可能需要重采样")
+                print(f"错误: 采样位深为 {sample_width * 8} bit，本工具只接受 16-bit PCM。")
+                print(f"      请先用 ffmpeg 归一化，例如:")
+                print(f"        ffmpeg -y -i \"{wav_file}\" -ac 1 -ar 48000 -sample_fmt s16 norm.wav")
+                print(f"      或直接运行 tools/convert_all_samples.ps1 / .sh（两者都已包含该步骤）。")
+                sys.exit(1)
+            if framerate != 48000:
+                print(f"警告: 采样率是 {framerate} Hz，而 I2S 以 48000 Hz 播放，会变调。")
+                print(f"      建议先重采样到 48000 Hz。")
 
             # 读取音频数据
             frames = wav.readframes(n_frames)
@@ -57,7 +64,8 @@ def wav_to_c_array(wav_file, output_file, array_name):
                 print(f"已转换为单声道，采样数: {len(samples)}")
 
         # 写入C头文件
-        with open(output_file, 'w') as f:
+        # 显式指定 UTF-8：否则在中文 Windows 上会按 GBK 落盘，换工具链/CI 易报编码错
+        with open(output_file, 'w', encoding='utf-8') as f:
             f.write(f'#ifndef {array_name.upper()}_H\n')
             f.write(f'#define {array_name.upper()}_H\n\n')
             f.write(f'#include <stdint.h>\n\n')
@@ -92,7 +100,7 @@ def main():
         print("  python audio_converter.py kick.wav kick_drum.h kick_drum")
         print("\n要求:")
         print("  - WAV格式: PCM")
-        print("  - 采样率: 44100 Hz（推荐）")
+        print("  - 采样率: 48000 Hz（推荐）")
         print("  - 位深: 16-bit")
         print("  - 声道: 单声道或立体声（自动转换为单声道）")
         sys.exit(1)

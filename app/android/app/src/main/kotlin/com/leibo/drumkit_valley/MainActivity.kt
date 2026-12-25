@@ -1,4 +1,4 @@
-package com.example.drumkit_valley
+package com.leibo.drumkit_valley
 
 import io.flutter.embedding.android.FlutterActivity
 

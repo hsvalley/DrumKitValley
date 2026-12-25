@@ -4,6 +4,7 @@ idf_component_register(
         "espnow_receiver.c"
         "audio_mixer.c"
         "i2s_output.c"
+        "ms7126.c"
         "wifi_ap.c"
         "tcp_server.c"
         "config_manager.c"
@@ -14,6 +15,7 @@ idf_component_register(
         esp_wifi
         esp_netif
         driver
+        esp_driver_i2c
         nvs_flash
         json
 )

@@ -9,9 +9,29 @@ CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=32
 # ESP-NOW配置
 CONFIG_ESP_WIFI_ESPNOW_MAX_ENCRYPT_NUM=7
 
+# RF 初始化电流控制（掉电排查）
+# 端点板在 WiFi PHY 初始化时会触发 brownout（E BOD: Brownout detector was triggered），
+# 与中心设备是同一个病：3V3 储能不足，RF 初始化的电流尖峰把电压打穿了。
+# 解决：在 VCC3V3 上并 100µF 储能电容（中心设备是 220µF），之后恢复正常。
+# 下面两项降低 RF 电流，长期保留（短距 ESP-NOW 够用，中心设备也是这样配的）。
+CONFIG_ESP_PHY_REDUCE_TX_POWER=y
+CONFIG_ESP_PHY_MAX_WIFI_TX_POWER=10
+CONFIG_ESP_PHY_MAX_TX_POWER=10
+
 # 功耗管理
 CONFIG_PM_ENABLE=y
 CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
 
 # 日志级别
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Flash 尺寸：模组型号为 ESP32-C3FH4（片内 4MB flash）。
+# 之前未设置此项，取的是 IDF 默认值 2MB，与实际硬件不符。
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+
+# 分区表：使用工程自带的 partitions.csv。
+# 之前用的是 IDF 内置的 partitions_singleapp.csv（factory 仅 1M，app 已占 76.7%），
+# 导致仓库里的 partitions.csv 实际未生效。
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

@@ -14,10 +14,10 @@
 #define TCP_MAX_CLIENTS 2
 
 // I2S配置
-#define I2S_SAMPLE_RATE 44100
-#define I2S_BCK_PIN 16
-#define I2S_WS_PIN 17
-#define I2S_DATA_PIN 18
+// #define I2S_SAMPLE_RATE 48000
+// #define I2S_BCK_PIN 16
+// #define I2S_WS_PIN 17
+// #define I2S_DATA_PIN 18
 
 // 音频混音器配置
 #define MAX_VOICES 8

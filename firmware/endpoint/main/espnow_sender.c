@@ -10,6 +10,16 @@ static const char *TAG = "ESPNOW_SENDER";
 static uint8_t hub_mac[ESP_NOW_ETH_ALEN] = {0};
 static bool peer_added = false;
 
+// 初始化失败不再用 ESP_ERROR_CHECK（那会导致 abort -> 无限重启、串口反复上下、看不到日志）。
+// 改为打印具体错误后返回，由调用者决定怎么处理。
+#define ESPNOW_CHECK(x) do {                                            \
+        esp_err_t e_ = (x);                                             \
+        if (e_ != ESP_OK) {                                             \
+            ESP_LOGE(TAG, "失败: %s -> %s", #x, esp_err_to_name(e_));    \
+            return e_;                                                  \
+        }                                                               \
+    } while (0)
+
 /**
  * @brief ESP-NOW发送回调
  */
@@ -29,27 +39,27 @@ esp_err_t espnow_sender_init(const uint8_t *hub_mac_addr)
     // 初始化NVS
     ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
+        ESPNOW_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
-    ESP_ERROR_CHECK(ret);
+    ESPNOW_CHECK(ret);
 
     // 初始化WiFi
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    ESPNOW_CHECK(esp_netif_init());
+    ESPNOW_CHECK(esp_event_loop_create_default());
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_start());
-    ESP_ERROR_CHECK(esp_wifi_set_max_tx_power(8)); // 设置最大功率（10dBm）
+    ESPNOW_CHECK(esp_wifi_init(&cfg));
+    ESPNOW_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+    ESPNOW_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESPNOW_CHECK(esp_wifi_start());
+    ESPNOW_CHECK(esp_wifi_set_max_tx_power(8)); // 单位 0.25dBm -> 8 = 2dBm（降低 RF 电流）
 
     // 设置WiFi信道
-    ESP_ERROR_CHECK(esp_wifi_set_channel(ESPNOW_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE));
+    ESPNOW_CHECK(esp_wifi_set_channel(ESPNOW_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE));
 
     // 初始化ESP-NOW
-    ESP_ERROR_CHECK(esp_now_init());
-    ESP_ERROR_CHECK(esp_now_register_send_cb(espnow_send_cb));
+    ESPNOW_CHECK(esp_now_init());
+    ESPNOW_CHECK(esp_now_register_send_cb(espnow_send_cb));
 
     // 保存中心设备MAC地址
     if (hub_mac_addr != NULL) {

@@ -1,4 +1,7 @@
 # Name,   Type, SubType, Offset,  Size, Flags
+# 注意：nvs / phy_init 的 offset 不要改动，否则会丢掉 NVS 中的配置数据。
+# 本表需要 sdkconfig 里 CONFIG_PARTITION_TABLE_CUSTOM=y 才会生效。
+# factory 原为 1M（app 已占 76.7%）；模组为 ESP32-C3FH4（4MB flash），故扩到 2M。
 nvs,      data, nvs,     0x9000,  0x6000,
 phy_init, data, phy,     0xf000,  0x1000,
-factory,  app,  factory, 0x10000, 1M,
+factory,  app,  factory, 0x10000, 2M,

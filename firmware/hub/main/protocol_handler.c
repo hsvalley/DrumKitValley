@@ -210,7 +210,12 @@ static int handle_remove_device(cJSON *params, int seq, char *response, int max_
         g_config.devices[i] = g_config.devices[i + 1];
     }
     g_config.device_count--;
-    config_save(&g_config);
+    memset(&g_config.devices[g_config.device_count], 0,
+           sizeof(g_config.devices[g_config.device_count]));
+    if (config_save(&g_config) != ESP_OK) {
+        return create_response("remove_device", seq, "error", NULL,
+                               "save_failed", response, max_len);
+    }
     return create_response("remove_device", seq, "ok", NULL, NULL, response, max_len);
 }
 

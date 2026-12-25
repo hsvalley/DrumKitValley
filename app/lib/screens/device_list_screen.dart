@@ -15,6 +15,18 @@ class DeviceListScreen extends StatefulWidget {
 class _DeviceListScreenState extends State<DeviceListScreen> {
   bool _isRefreshing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Devices can be paired while this page is not open. Refresh when the
+    // page is entered so newly discovered, unconfigured devices are visible.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _refresh();
+      }
+    });
+  }
+
   Future<void> _refresh() async {
     if (_isRefreshing) return;
 
@@ -66,6 +78,10 @@ class _DeviceListScreenState extends State<DeviceListScreen> {
         if (success && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('设备已移除')),
+          );
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(deviceManager.errorMessage ?? '删除失败')),
           );
         }
       } catch (e) {

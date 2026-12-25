@@ -28,3 +28,17 @@ Thumbs.db
 # 临时文件
 *.tmp
 *.bak
+
+# 根 build/（本地排查/中间产物）
+/build/
+
+# 鼓采样原始压缩包与解压目录
+# （99Sounds 许可禁止再分发原始音频文件；入库的样本以 assets/samples 为准）
+assets/*.zip
+assets/\[99Sounds\] 99 Drum Samples/
+assets/99 Drum Samples II/
+
+# 本地排查产物
+firmware/endpoint/flash_log.txt
+firmware/hub/ms7126_ds.txt
+firmware/hub/MS7126_registers.txt

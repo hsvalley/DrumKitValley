@@ -33,6 +33,16 @@ typedef struct {
 esp_err_t mpu6500_i2c_init(void);
 
 /**
+ * @brief 扫描I2C总线并打印所有应答的器件地址（诊断用）
+ */
+void mpu6500_i2c_scan(void);
+
+/**
+ * @brief 枚举I2C引脚组合，找出MPU6500挂在哪一对引脚上（诊断用）
+ */
+void mpu6500_i2c_find_pins(void);
+
+/**
  * @brief 初始化MPU6500传感器
  */
 esp_err_t mpu6500_init(void);

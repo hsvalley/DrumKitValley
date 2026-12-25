@@ -19,10 +19,8 @@
 #include "../../../assets/generated/electronic/hihat_drum.h"
 #include "../../../assets/generated/electronic/tom_drum.h"
 #include "../../../assets/generated/electronic/crash_drum.h"
-    
-// 音色预设数组
+
 static const sound_preset_t presets[] = {
-    // Rock预设
     {
         .name = "Rock",
         .kick_data = rock_kick_data,
@@ -38,7 +36,6 @@ static const sound_preset_t presets[] = {
         .crash_data = rock_crash_data,
         .crash_length = sizeof(rock_crash_data) / sizeof(int16_t),
     },
-    // Jazz预设
     {
         .name = "Jazz",
         .kick_data = jazz_kick_data,
@@ -54,7 +51,6 @@ static const sound_preset_t presets[] = {
         .crash_data = jazz_crash_data,
         .crash_length = sizeof(jazz_crash_data) / sizeof(int16_t),
     },
-    // Electronic预设
     {
         .name = "Electronic",
         .kick_data = electronic_kick_data,
@@ -69,18 +65,18 @@ static const sound_preset_t presets[] = {
         .tom_length = sizeof(electronic_tom_data) / sizeof(int16_t),
         .crash_data = electronic_crash_data,
         .crash_length = sizeof(electronic_crash_data) / sizeof(int16_t),
-    }
+    },
 };
 
-const sound_preset_t* sound_bank_get_preset(uint8_t preset_id)
+const sound_preset_t *sound_bank_get_preset(uint8_t preset_id)
 {
     if (preset_id >= sizeof(presets) / sizeof(presets[0])) {
-        return &presets[0]; // 默认返回第一个
+        return &presets[0];
     }
     return &presets[preset_id];
 }
 
-const int16_t* sound_bank_get_audio(uint8_t preset_id, uint8_t drum_type, uint32_t *length)
+const int16_t *sound_bank_get_audio(uint8_t preset_id, uint8_t drum_type, uint32_t *length)
 {
     const sound_preset_t *preset = sound_bank_get_preset(preset_id);
 

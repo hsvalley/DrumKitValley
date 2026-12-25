@@ -23,23 +23,27 @@ typedef struct {
 typedef struct {
     float accel_threshold;      // 加速度阈值
     uint32_t last_trigger_time; // 上次触发时间
-    float peak_accel;           // 峰值加速度
+ //   float peak_accel;           // 峰值加速度
     uint32_t debounce_time_ms;  // 防抖时间
 
     gravity_estimator_t gravity_est; // 重力估计器
 
-    int state; // 状态机状态 (0=等待触发, 1=第一个开始, 2=第一个结束, 3=第二个开始，4=第二个结束)
+    int state; // 状态机状态 (0=等待触发, 1=正向开始, 2=正向峰值结束, 3=反向开始)
     drum_direction_t direction; // 击打方向
 
-    float peak_magnitude_1; // 第一个峰值加速度
-    mpu6500_accel_t peak_accel_1;
-     uint32_t trigger_time_1; // 第一个触发时间  
+    float peak_magnitude; // 第一个峰值加速度
+    mpu6500_accel_t peak_accel;
+     uint32_t trigger_time; // 第一个触发时间  
 
-    float peak_magnitude_2; // 第二个峰值加速度
-    mpu6500_accel_t peak_accel_2;
-    uint32_t trigger_time_2; // 第二个触发时间
+    // float peak_magnitude_1; // 第一个峰值加速度
+    // mpu6500_accel_t peak_accel_1;
+    //  uint32_t trigger_time_1; // 第一个触发时间  
 
-    float valley_accel; // 谷值的加速度
+    // float peak_magnitude_2; // 第二个峰值加速度
+    // mpu6500_accel_t peak_accel_2;
+    // uint32_t trigger_time_2; // 第二个触发时间
+
+    // float valley_accel; // 谷值的加速度
 
 } drum_detector_t;
 
@@ -114,4 +118,8 @@ float drum_detector_magnitude(const mpu6500_accel_t *accel);
  */
 uint8_t drum_detector_calculate_velocity(float magnitude, float threshold, float max_accel);
 
+#define DETECT_STATE_NULL              0
+#define DETECT_STATE_WAIT_PEAK         1
+#define DETECT_STATE_GOT_PEAK          2
+#define DETECT_STATE_GOT_REVERSE       3
 #endif // DRUM_DETECTOR_H

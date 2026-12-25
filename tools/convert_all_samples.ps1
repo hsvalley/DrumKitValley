@@ -68,8 +68,8 @@ foreach ($preset in $Presets) {
         $arrayName = "${preset}_${drum}"
 
         if (Test-Path -LiteralPath $inputPath) {
-            Write-Host "  Normalizing $drum.wav to 16-bit mono..."
-            & $ffmpegCmd.Source -y -hide_banner -loglevel error -i $inputPath -ac 1 -sample_fmt s16 $normalizedPath
+            Write-Host "  Normalizing $drum.wav to 16-bit mono 48kHz..."
+            & $ffmpegCmd.Source -y -hide_banner -loglevel error -i $inputPath -ac 1 -ar 48000 -sample_fmt s16 $normalizedPath
             if ($LASTEXITCODE -ne 0) {
                 Write-Error "WAV normalization failed: $inputPath"
             }

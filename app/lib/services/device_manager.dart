@@ -61,7 +61,15 @@ class DeviceManager extends ChangeNotifier {
     try {
       _errorMessage = null;
       await _tcpClient.removeDevice(mac);
-      await refreshDevices();
+      _devices = _devices.where((device) => device.mac != mac).toList();
+      if (_config != null) {
+        _config = DrumConfig(
+          volume: _config!.volume,
+          presetId: _config!.presetId,
+          devices: _config!.devices.where((device) => device.mac != mac).toList(),
+        );
+      }
+      notifyListeners();
       await loadConfig();
       return true;
     } catch (e) {
